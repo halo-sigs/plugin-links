@@ -249,7 +249,7 @@ describe("LinkFeedList hidden workflows", () => {
     await nextTick();
     expect(viewRoot().textContent).toContain("已选 2 篇");
 
-    const unreadTab = Array.from(document.querySelectorAll<HTMLButtonElement>(".feed-status-tabs__item")).find((tab) =>
+    const unreadTab = Array.from(document.querySelectorAll<HTMLButtonElement>(".segmented-control-item")).find((tab) =>
       tab.textContent?.includes("未读"),
     );
     unreadTab?.dispatchEvent(new MouseEvent("click", { bubbles: true }));

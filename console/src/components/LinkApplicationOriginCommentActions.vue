@@ -5,7 +5,7 @@ import {
   type LinkApplicationCommentActionsView,
   type OriginCommentActionIntent,
 } from "@/utils/link-application-comment-actions";
-import { VAlert, VButton } from "@halo-dev/components";
+import { VAlert, VButton, VCard } from "@halo-dev/components";
 import { computed } from "vue";
 
 const props = defineProps<{
@@ -55,19 +55,17 @@ function handleSubmit() {
 </script>
 
 <template>
-  <section v-if="view.visible" class=":uno: border border-gray-200 rounded-lg p-3.5">
-    <h3 class=":uno: mb-3.5 text-sm text-gray-900 font-medium">来源评论处理</h3>
-
-    <p v-if="!canManageComments" class=":uno: mb-3.5 text-xs text-gray-500">
+  <VCard v-if="view.visible" title="来源评论处理">
+    <p v-if="!canManageComments" class=":uno: text-xs text-gray-500 mb-3.5">
       当前账号缺少友链管理（plugin:links:manage）或评论管理（system:comments:manage）权限，无法通过或回复来源评论。
     </p>
 
-    <p v-else-if="!view.controlsEnabled" class=":uno: mb-3.5 text-xs text-gray-500">
+    <p v-else-if="!view.controlsEnabled" class=":uno: text-xs text-gray-500 mb-3.5">
       来源评论不可用（可能已被删除或加载失败），无法执行评论操作，但不影响链接审核。
     </p>
 
     <div v-if="view.hiddenWarning" class=":uno: mb-3.5">
-      <VAlert title="评论处于隐藏状态" type="warning" :closable="false">
+      <VAlert title="评论处于隐藏状态" color="warning" :closable="false">
         <template #description>通过或回复评论不会改变其隐藏状态。</template>
       </VAlert>
     </div>
@@ -95,10 +93,10 @@ function handleSubmit() {
 
     <p v-if="view.controlsEnabled" class=":uno: text-xs text-gray-500">{{ summary }}</p>
 
-    <div v-if="view.standalone">
-      <VButton size="sm" type="secondary" :loading="processing" :disabled="submitDisabled" @click="handleSubmit">
+    <div v-if="view.standalone" class=":uno: mt-3">
+      <VButton size="sm" :loading="processing" :disabled="submitDisabled" @click="handleSubmit">
         处理评论
       </VButton>
     </div>
-  </section>
+  </VCard>
 </template>

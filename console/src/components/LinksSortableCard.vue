@@ -51,7 +51,7 @@ async function handleSave() {
             {{ groupWithLinks.group?.spec?.displayName || "未分组" }}（{{ links.length }}）
           </div>
           <VSpace>
-            <VButton size="sm" type="secondary" :loading="isSubmitting" @click="handleSave">保存</VButton>
+            <VButton size="sm" :loading="isSubmitting" @click="handleSave">保存</VButton>
             <VButton size="sm" @click="emit('close')">取消</VButton>
           </VSpace>
         </div>

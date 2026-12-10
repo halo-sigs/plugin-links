@@ -13,6 +13,7 @@ import {
   Toast,
   VButton,
   VCard,
+  VEmpty,
   VDropdown,
   VDropdownItem,
   VSpace,
@@ -223,8 +224,8 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
   <LinksSortableCard v-if="enabledSort" :group-with-links="groupWithLinks" @close="enabledSort = false" />
   <VCard v-else>
     <template #header>
-      <div class=":uno: w-full flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <div class=":uno: flex flex-wrap items-center gap-3">
+      <div class=":uno: px-4 py-2 flex flex-wrap gap-2 w-full items-center justify-between">
+        <div class=":uno: flex flex-wrap gap-3 items-center">
           <div class=":uno: text-sm text-gray-900 font-semibold">
             {{ group?.spec?.displayName || "未分组" }}（{{ links.length }}）
           </div>
@@ -252,14 +253,14 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
                 </VDropdownItem>
               </template>
             </VDropdown>
-            <VButton size="sm" type="danger" :disabled="selectedLinkNames.length === 0" @click="handleDeleteInBatch">
+            <VButton size="sm" color="danger" :disabled="selectedLinkNames.length === 0" @click="handleDeleteInBatch">
               删除
             </VButton>
             <VButton size="sm" @click="enabledSelect = false">取消</VButton>
           </VSpace>
           <VSpace v-else class=":uno: flex-wrap">
             <VDropdown v-if="links.length || group">
-              <VButton size="sm" ghost>
+              <VButton size="sm" variant="ghost" shape="circle" label="更多操作">
                 <IconMore />
               </VButton>
               <template #popper>
@@ -285,13 +286,13 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
           </VSpace>
         </div>
         <div>
-          <VButton type="secondary" size="sm" @click="creationModalVisible = true">新建</VButton>
+          <VButton size="sm" @click="creationModalVisible = true">新建</VButton>
         </div>
       </div>
     </template>
-    <div v-if="!links.length" class=":uno: px-4 py-3 text-center text-sm text-gray-500">此分组下暂无链接</div>
+    <VEmpty v-if="!links.length" size="sm" :show-image="false" title="此分组下暂无链接" />
     <div
-      class=":uno: grid grid-cols-1 gap-2.5 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 lg:grid-cols-3 sm:grid-cols-2 xl:grid-cols-4"
+      class=":uno: 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 gap-2.5 grid grid-cols-1 2xl:grid-cols-5 lg:grid-cols-3 sm:grid-cols-2 xl:grid-cols-4"
       v-else
     >
       <LinkBadge

@@ -28,7 +28,18 @@ import {
   linkApplicationStatusMeta,
   type LinkApplicationApprovalFormData,
 } from "@/utils/link-application-review";
-import { Dialog, Toast, VAlert, VButton, VLoading, VModal, VSpace, VTag } from "@halo-dev/components";
+import {
+  Dialog,
+  Toast,
+  VAlert,
+  VButton,
+  VDescription,
+  VDescriptionItem,
+  VLoading,
+  VModal,
+  VSpace,
+  VTag,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, shallowRef, useTemplateRef, watch } from "vue";
@@ -337,25 +348,25 @@ function handleDelete() {
   <VModal ref="modal" :title="modalTitle" :width="600" :mount-to-body="true" :centered="false" @close="emit('close')">
     <div class=":uno: space-y-4">
       <div
-        class=":uno: flex flex-wrap items-center gap-x-4 gap-y-2 border border-gray-200 rounded-lg bg-gray-50 px-3.5 py-2.5"
+        class=":uno: px-3.5 py-2.5 border border-gray-200 rounded-lg bg-gray-50 flex flex-wrap gap-x-4 gap-y-2 items-center"
       >
-        <VTag :type="statusMeta.tagType" size="sm">
+        <VTag :color="statusMeta.tagColor" size="sm">
           {{ statusMeta.label }}
         </VTag>
         <LinkApplicationSourceBadge :application="application" />
-        <span v-if="application.spec.email" class=":uno: inline-flex items-center gap-1.5 text-sm text-gray-600">
-          <MingcuteMailLine class=":uno: size-3.5 text-gray-400" />
+        <span v-if="application.spec.email" class=":uno: text-sm text-gray-600 inline-flex gap-1.5 items-center">
+          <MingcuteMailLine class=":uno: text-gray-400 size-3.5" />
           {{ application.spec.email }}
         </span>
       </div>
 
-      <VAlert v-if="effectiveReviewMode === 'resume'" title="审批已保留" type="info" :closable="false">
+      <VAlert v-if="effectiveReviewMode === 'resume'" title="审批已保留" color="info" :closable="false">
         <template #description> 审批字段已冻结，无法修改、拒绝或删除。点击“继续审批”以完成创建正式链接。 </template>
       </VAlert>
 
       <LinkApplicationOriginDetails :application="application" />
 
-      <VAlert v-if="commentFailureAlert" :title="commentFailureAlert.title" type="error" :closable="false">
+      <VAlert v-if="commentFailureAlert" :title="commentFailureAlert.title" color="danger" :closable="false">
         <template #description>{{ commentFailureAlert.description }}</template>
       </VAlert>
 
@@ -409,12 +420,12 @@ function handleDelete() {
               }"
               type="button"
               aria-label="验证反链"
-              class=":uno: group h-full flex cursor-pointer items-center border-0 border-l border-gray-200 bg-transparent px-3 transition-all disabled:cursor-not-allowed hover:bg-gray-100 disabled:opacity-50"
+              class=":uno: group px-3 border-0 border-l border-gray-200 bg-transparent flex h-full cursor-pointer transition-all items-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="isVerifying"
               @click="handleVerify"
             >
-              <VLoading v-if="isVerifying" class=":uno: size-4 text-gray-500" />
-              <MingcuteEarth3Line v-else class=":uno: size-4 text-gray-500 group-hover:text-gray-700" />
+              <VLoading v-if="isVerifying" class=":uno: text-gray-500 size-4" />
+              <MingcuteEarth3Line v-else class=":uno: text-gray-500 size-4 group-hover:text-gray-700" />
             </button>
           </template>
         </FormKit>
@@ -430,48 +441,31 @@ function handleDelete() {
       </FormKit>
 
       <!-- Frozen fields for approving / terminal applications -->
-      <dl v-else class=":uno: overflow-hidden border border-gray-200 rounded-lg divide-y divide-gray-100">
-        <div class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">网站名称</dt>
-          <dd class=":uno: min-w-0 flex-1 break-all text-gray-900">{{ frozenFields.displayName }}</dd>
-        </div>
-        <div class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">链接地址</dt>
-          <dd class=":uno: min-w-0 flex-1">
-            <a :href="frozenFields.url" target="_blank" class=":uno: break-all text-blue-600 hover:underline">
-              {{ frozenFields.url }}
-            </a>
-          </dd>
-        </div>
-        <div v-if="frozenFields.logo" class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">Logo</dt>
-          <dd class=":uno: min-w-0 flex-1 break-all text-gray-900">{{ frozenFields.logo }}</dd>
-        </div>
-        <div v-if="frozenFields.description" class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">简介</dt>
-          <dd class=":uno: min-w-0 flex-1 whitespace-pre-wrap text-gray-900">{{ frozenFields.description }}</dd>
-        </div>
-        <div class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">分配分组</dt>
-          <dd class=":uno: min-w-0 flex-1 text-gray-900">{{ frozenGroupLabel }}</dd>
-        </div>
-        <div v-if="frozenFields.backlink" class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">反链地址</dt>
-          <dd class=":uno: min-w-0 flex-1">
-            <a :href="frozenFields.backlink" target="_blank" class=":uno: break-all text-blue-600 hover:underline">
-              {{ frozenFields.backlink }}
-            </a>
-          </dd>
-        </div>
-        <div v-if="frozenFields.feedUrls?.length" class=":uno: flex gap-3 px-3.5 py-2.5 text-sm">
-          <dt class=":uno: w-18 shrink-0 text-gray-500">RSS 地址</dt>
-          <dd class=":uno: min-w-0 flex-1 text-gray-900 space-y-1">
+      <VDescription v-else size="sm" bordered>
+        <VDescriptionItem label="网站名称">{{ frozenFields.displayName }}</VDescriptionItem>
+        <VDescriptionItem label="链接地址">
+          <a :href="frozenFields.url" target="_blank" class=":uno: text-blue-600 break-all hover:underline">
+            {{ frozenFields.url }}
+          </a>
+        </VDescriptionItem>
+        <VDescriptionItem v-if="frozenFields.logo" label="Logo">{{ frozenFields.logo }}</VDescriptionItem>
+        <VDescriptionItem v-if="frozenFields.description" label="简介">
+          <span class=":uno: whitespace-pre-wrap">{{ frozenFields.description }}</span>
+        </VDescriptionItem>
+        <VDescriptionItem label="分配分组">{{ frozenGroupLabel }}</VDescriptionItem>
+        <VDescriptionItem v-if="frozenFields.backlink" label="反链地址">
+          <a :href="frozenFields.backlink" target="_blank" class=":uno: text-blue-600 break-all hover:underline">
+            {{ frozenFields.backlink }}
+          </a>
+        </VDescriptionItem>
+        <VDescriptionItem v-if="frozenFields.feedUrls?.length" label="RSS 地址">
+          <div class=":uno: space-y-1">
             <div v-for="feedUrl in frozenFields.feedUrls" :key="feedUrl" class=":uno: break-all">
               {{ feedUrl }}
             </div>
-          </dd>
-        </div>
-      </dl>
+          </div>
+        </VDescriptionItem>
+      </VDescription>
     </div>
 
     <template #footer>
@@ -479,20 +473,18 @@ function handleDelete() {
         <VButton
           :loading="isApproving || isHandlingComment"
           :disabled="linkApprovalDisabled"
-          type="secondary"
           @click="$formkit.submit('link-application-form')"
         >
           通过
         </VButton>
-        <VButton :loading="isRejecting" type="danger" @click="handleReject"> 拒绝 </VButton>
-        <VButton type="default" @click="handleDelete">删除</VButton>
+        <VButton :loading="isRejecting" color="danger" @click="handleReject"> 拒绝 </VButton>
+        <VButton @click="handleDelete">删除</VButton>
         <VButton @click="modal?.close()">取消</VButton>
       </VSpace>
       <VSpace v-else-if="effectiveReviewMode === 'resume'">
         <VButton
           :loading="isApproving || isHandlingComment"
           :disabled="linkApprovalDisabled"
-          type="secondary"
           @click="handleResumeApproval"
         >
           继续审批
@@ -500,7 +492,7 @@ function handleDelete() {
         <VButton @click="modal?.close()">取消</VButton>
       </VSpace>
       <VSpace v-else>
-        <VButton type="danger" @click="handleDelete">删除</VButton>
+        <VButton color="danger" @click="handleDelete">删除</VButton>
         <VButton @click="modal?.close()">关闭</VButton>
       </VSpace>
     </template>

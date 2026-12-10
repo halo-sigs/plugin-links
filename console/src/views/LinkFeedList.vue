@@ -483,10 +483,15 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
           <div class=":uno: feed-toolbar__actions">
             <VSpace v-if="selectionMode && canManageHiddenState" class=":uno: flex-wrap">
               <span class=":uno: feed-selection-status" role="status">已选 {{ selectedCount }} 篇</span>
-              <VButton size="sm" ghost :disabled="!mainItems.length || allLoadedSelected" @click="selectAllLoaded">
+              <VButton
+                size="sm"
+                variant="ghost"
+                :disabled="!mainItems.length || allLoadedSelected"
+                @click="selectAllLoaded"
+              >
                 全选已加载
               </VButton>
-              <VButton size="sm" ghost @click="exitSelectionMode">取消</VButton>
+              <VButton size="sm" variant="ghost" @click="exitSelectionMode">取消</VButton>
               <VButton size="sm" :disabled="!selectedCount" :loading="isUpdatingHiddenState" @click="handleBatchHide">
                 隐藏所选{{ selectedCount ? ` (${selectedCount})` : "" }}
               </VButton>
@@ -532,7 +537,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
                 批量选择
               </VButton>
             </VSpace>
-            <VButton size="sm" ghost :loading="isFetching" @click="reloadMainFeed()">
+            <VButton size="sm" variant="ghost" :loading="isFetching" @click="reloadMainFeed()">
               <template #icon>
                 <IconRefreshLine />
               </template>
