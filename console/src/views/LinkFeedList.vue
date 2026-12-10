@@ -419,7 +419,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
       <Rss2FillIcon />
     </template>
     <template #actions>
-      <VSpace>
+      <VSpace wrap>
         <VButton size="sm" @click="openReadLaterModal">
           <template #icon>
             <CalendarTimeAddLineIcon />
@@ -481,7 +481,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
         <div class=":uno: feed-toolbar">
           <LinkFeedReadStatusTabs :selected-status="selectedReadStatus" @select="selectReadStatus" />
           <div class=":uno: feed-toolbar__actions">
-            <VSpace v-if="selectionMode && canManageHiddenState" class=":uno: flex-wrap">
+            <VSpace v-if="selectionMode && canManageHiddenState" wrap>
               <span class=":uno: feed-selection-status" role="status">已选 {{ selectedCount }} 篇</span>
               <VButton
                 size="sm"
@@ -496,7 +496,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
                 隐藏所选{{ selectedCount ? ` (${selectedCount})` : "" }}
               </VButton>
             </VSpace>
-            <VSpace v-else class=":uno: flex-wrap">
+            <VSpace v-else wrap>
               <VButton
                 size="sm"
                 :disabled="!selectedLink || isRemoteRefreshing"
@@ -617,13 +617,21 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 8px;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(250 250 250 / 0.88)),
-    repeating-linear-gradient(135deg, rgb(24 24 27 / 0.035) 0 1px, transparent 1px 12px);
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
+      color-mix(in oklab, var(--ui-color-surface-subtle) 88%, transparent)
+    ),
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
+      transparent 1px 12px
+    );
   padding: 1rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  box-shadow: var(--ui-shadow-xs);
 }
 
 .feed-brief__copy {
@@ -642,7 +650,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 }
 
 .feed-brief__eyebrow {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1rem;
@@ -651,7 +659,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 .feed-brief__title {
   min-width: 0;
   overflow: hidden;
-  color: rgb(24 24 27);
+  color: var(--ui-color-foreground);
   font-size: 1.125rem;
   font-weight: 650;
   line-height: 1.5rem;
@@ -661,22 +669,22 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 
 .feed-brief__meta,
 .feed-refresh-status {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.8125rem;
   line-height: 1.125rem;
 }
 
 .feed-refresh-status {
   flex: none;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.76);
+  background: color-mix(in oklab, var(--ui-color-surface) 76%, transparent);
   padding: 0.375rem 0.625rem;
 }
 
 .feed-selection-status {
   align-self: center;
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.8125rem;
   line-height: 1.125rem;
   white-space: nowrap;
@@ -691,11 +699,11 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
   justify-content: space-between;
   gap: 0.75rem;
   margin: 0.75rem 0;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.9);
+  background: color-mix(in oklab, var(--ui-color-surface) 90%, transparent);
   padding: 0.5rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  box-shadow: var(--ui-shadow-xs);
   backdrop-filter: blur(14px);
   flex-wrap: wrap;
 }

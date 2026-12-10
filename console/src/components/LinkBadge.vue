@@ -67,7 +67,7 @@ function handleContextMenu(event: MouseEvent) {
     ContextMenu.showContextMenu({
       x: event.x,
       y: event.y,
-      theme: "mac",
+      theme: "plugin-links-context-menu",
       zIndex: 999,
       items: [
         {
@@ -85,7 +85,7 @@ function handleContextMenu(event: MouseEvent) {
           label: "删除链接",
           divided: "up",
           icon: h(Delete2LineIcon),
-          customClass: ":uno: !text-red-500",
+          customClass: ":uno: !text-danger-strong",
           onClick: handleDelete,
         },
       ],
@@ -341,6 +341,36 @@ function invalidateLinkQueries() {
   </label>
 </template>
 
+<style>
+.mx-context-menu.plugin-links-context-menu {
+  --mx-menu-backgroud: var(--ui-color-surface-elevated);
+  --mx-menu-hover-backgroud: var(--ui-color-surface-hover);
+  --mx-menu-active-backgroud: var(--ui-color-surface-pressed);
+  --mx-menu-open-backgroud: var(--ui-color-surface-hover);
+  --mx-menu-open-hover-backgroud: var(--ui-color-surface-hover);
+  --mx-menu-divider: var(--ui-color-border);
+  --mx-menu-text: var(--ui-color-foreground);
+  --mx-menu-hover-text: var(--ui-color-foreground);
+  --mx-menu-active-text: var(--ui-color-foreground);
+  --mx-menu-open-text: var(--ui-color-foreground);
+  --mx-menu-open-hover-text: var(--ui-color-foreground);
+  --mx-menu-disabled-text: var(--ui-color-foreground-subtle);
+  --mx-menu-shadow-color: transparent;
+  --mx-menu-shortcut-text: var(--ui-color-foreground-muted);
+  --mx-menu-border-color: var(--ui-color-border);
+
+  padding: 4px;
+  border: 1px solid var(--mx-menu-border-color);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.mx-context-menu.plugin-links-context-menu .mx-context-menu-item {
+  padding: 5px 8px;
+  border-radius: var(--ui-radius-md);
+}
+</style>
+
 <style scoped>
 .link-badge {
   display: flex;
@@ -348,9 +378,9 @@ function invalidateLinkQueries() {
   flex-direction: column;
   gap: 0.4375rem;
   overflow: hidden;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 0.5rem;
-  background: rgb(249 250 251);
+  background: var(--ui-color-surface-subtle);
   padding: 0.5625rem;
   transition:
     background-color 0.18s ease,
@@ -359,8 +389,8 @@ function invalidateLinkQueries() {
 
 .link-badge:hover,
 .link-badge:focus-within {
-  border-color: rgb(209 213 219);
-  background: rgb(243 244 246);
+  border-color: var(--ui-color-border-strong);
+  background: var(--ui-color-surface-muted);
 }
 
 .link-badge--plain {
@@ -389,11 +419,10 @@ function invalidateLinkQueries() {
   height: 1.875rem;
   flex: none;
   border-radius: 0.375rem;
-  background: rgb(255 255 255);
+  background: var(--ui-color-surface);
   object-fit: cover;
-  box-shadow:
-    0 0 0 1px rgb(15 23 42 / 0.08),
-    0 1px 2px rgb(15 23 42 / 0.06);
+  box-shadow: var(--ui-shadow-xs);
+  outline: 1px solid var(--ui-color-border);
 }
 
 .link-badge__content {
@@ -413,14 +442,14 @@ function invalidateLinkQueries() {
 }
 
 .link-badge__title {
-  color: rgb(17 24 39);
+  color: var(--ui-color-foreground);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.125rem;
 }
 
 .link-badge__url {
-  color: rgb(107 114 128);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }
@@ -433,7 +462,7 @@ function invalidateLinkQueries() {
   justify-content: center;
   gap: 0.1875rem;
   overflow: hidden;
-  color: rgb(107 114 128);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.625rem;
   font-weight: 500;
   line-height: 1;
@@ -447,7 +476,7 @@ function invalidateLinkQueries() {
 
 .link-badge__external-link:hover,
 .link-badge__external-link:focus-visible {
-  color: rgb(107 114 128);
+  color: var(--ui-color-foreground-secondary);
   opacity: 1;
 }
 
@@ -464,5 +493,4 @@ function invalidateLinkQueries() {
   justify-content: flex-start;
   gap: 0.4375rem;
 }
-
 </style>

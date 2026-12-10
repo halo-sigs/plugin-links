@@ -99,7 +99,7 @@ function handleImport() {
       </div>
 
       <div v-show="step === 'preview'" class=":uno: space-y-4">
-        <div class=":uno: rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-600">
+        <div class=":uno: rounded-md bg-surface-subtle px-3 py-2 text-sm text-foreground-secondary">
           共解析 {{ previewSummary.total }} 条，在线解析 {{ previewSummary.scraped }} 条，手动
           {{ previewSummary.manual }} 条，失败 {{ previewSummary.failed }} 条，已选
           {{ previewSummary.selected }} 条，可导入 {{ importableCount }} 条
@@ -109,7 +109,7 @@ function handleImport() {
       </div>
     </div>
 
-    <div class=":uno: flex justify-start border-t border-gray-100 pt-4">
+    <div class=":uno: flex justify-start border-t border-border pt-4">
       <template v-if="step === 'paste'">
         <VButton :loading="isParsing" @click="handleParse">解析</VButton>
       </template>

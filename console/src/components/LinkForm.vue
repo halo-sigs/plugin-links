@@ -252,7 +252,7 @@ function handleGroupCreated(group: LinkGroup) {
         <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
           <div class=":uno: md:col-span-1">
             <div class=":uno: sticky top-0">
-              <span class=":uno: text-base text-gray-900 font-medium"> AI 识别 </span>
+              <span class=":uno: text-base text-foreground font-medium"> AI 识别 </span>
             </div>
           </div>
           <div class=":uno: mt-5 md:col-span-3 md:mt-0">
@@ -261,17 +261,17 @@ function handleGroupCreated(group: LinkGroup) {
         </div>
 
         <div class=":uno: py-5">
-          <div class=":uno: border-t border-gray-200"></div>
+          <div class=":uno: border-t border-border"></div>
         </div>
       </template>
 
       <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
         <div class=":uno: md:col-span-1">
           <div class=":uno: sticky top-0">
-            <span class=":uno: text-base text-gray-900 font-medium"> 常规 </span>
+            <span class=":uno: text-base text-foreground font-medium"> 常规 </span>
           </div>
         </div>
-        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
           <FormKit type="url" name="url" v-model="data.url" validation="required" label="网站地址">
             <template #suffix>
               <button
@@ -283,8 +283,14 @@ function handleGroupCreated(group: LinkGroup) {
                 class=":uno: group h-full flex cursor-pointer items-center border-0 bg-transparent px-3 transition-all"
                 @click="handleGetLinkDetail"
               >
-                <VLoading v-if="isFetchingLinkDetail" class=":uno: size-4 text-gray-500 group-hover:text-gray-700" />
-                <MdiWebRefresh v-else class=":uno: size-4 text-gray-500 group-hover:text-gray-700" />
+                <VLoading
+                  v-if="isFetchingLinkDetail"
+                  class=":uno: size-4 text-foreground-muted group-hover:text-foreground-secondary"
+                />
+                <MdiWebRefresh
+                  v-else
+                  class=":uno: size-4 text-foreground-muted group-hover:text-foreground-secondary"
+                />
               </button>
             </template>
           </FormKit>
@@ -307,7 +313,7 @@ function handleGroupCreated(group: LinkGroup) {
                 class=":uno: group h-full flex cursor-pointer items-center border-0 bg-transparent px-3 transition-all"
                 @click="groupCreationModalVisible = true"
               >
-                <RiAddLine class=":uno: size-4 text-gray-500 group-hover:text-gray-700" />
+                <RiAddLine class=":uno: size-4 text-foreground-muted group-hover:text-foreground-secondary" />
               </button>
             </template>
           </FormKit>
@@ -316,16 +322,16 @@ function handleGroupCreated(group: LinkGroup) {
       </div>
 
       <div class=":uno: py-5">
-        <div class=":uno: border-t border-gray-200"></div>
+        <div class=":uno: border-t border-border"></div>
       </div>
 
       <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
         <div class=":uno: md:col-span-1">
           <div class=":uno: sticky top-0">
-            <span class=":uno: text-base text-gray-900 font-medium"> 链接检测 </span>
+            <span class=":uno: text-base text-foreground font-medium"> 链接检测 </span>
           </div>
         </div>
-        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
           <FormKit
             type="url"
             name="backlinkScanUrl"
@@ -338,16 +344,16 @@ function handleGroupCreated(group: LinkGroup) {
       </div>
 
       <div class=":uno: py-5">
-        <div class=":uno: border-t border-gray-200"></div>
+        <div class=":uno: border-t border-border"></div>
       </div>
 
       <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
         <div class=":uno: md:col-span-1">
           <div class=":uno: sticky top-0">
-            <span class=":uno: text-base text-gray-900 font-medium"> RSS 订阅 </span>
+            <span class=":uno: text-base text-foreground font-medium"> RSS 订阅 </span>
           </div>
         </div>
-        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
           <FormKit type="checkbox" name="rssEnabled" v-model="data.rss.enabled" label="启用 RSS 订阅"></FormKit>
           <FormKit
             v-if="data.rss.enabled"
@@ -364,7 +370,7 @@ function handleGroupCreated(group: LinkGroup) {
           <div v-if="data.rss.enabled" class=":uno: pt-4">
             <VButton size="sm" @click="handleDiscoverFeed" :loading="isDiscoveringFeed">
               <template #icon>
-                <Rss2FillIcon class=":uno: size-4 text-gray-500" />
+                <Rss2FillIcon class=":uno: size-4 text-foreground-muted" />
               </template>
               发现订阅地址
             </VButton>
@@ -375,16 +381,16 @@ function handleGroupCreated(group: LinkGroup) {
   </FormKit>
 
   <div class=":uno: py-5">
-    <div class=":uno: border-t border-gray-200"></div>
+    <div class=":uno: border-t border-border"></div>
   </div>
 
   <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
     <div class=":uno: md:col-span-1">
       <div class=":uno: sticky top-0">
-        <span class=":uno: text-base text-gray-900 font-medium"> 元数据 </span>
+        <span class=":uno: text-base text-foreground font-medium"> 元数据 </span>
       </div>
     </div>
-    <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+    <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
       <AnnotationsForm
         :key="name"
         ref="annotationsForm"
