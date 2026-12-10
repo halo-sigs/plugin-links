@@ -298,11 +298,11 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
 
 <style scoped>
 .feed-status-modal {
-  --feed-status-line: rgb(229 231 235);
-  --feed-status-line-soft: rgb(244 244 245);
-  --feed-status-muted: rgb(113 113 122);
-  --feed-status-text: rgb(24 24 27);
-  --feed-status-surface: rgb(250 250 250);
+  --feed-status-line: var(--ui-color-border);
+  --feed-status-line-soft: var(--ui-color-border);
+  --feed-status-muted: var(--ui-color-foreground-muted);
+  --feed-status-text: var(--ui-color-foreground);
+  --feed-status-surface: var(--ui-color-surface-subtle);
 
   display: flex;
   flex-direction: column;
@@ -312,7 +312,7 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
 
 .feed-status-modal__description {
   margin: 0;
-  color: rgb(82 82 91);
+  color: var(--ui-color-foreground-secondary);
   font-size: 0.8125rem;
   line-height: 1.25rem;
 }
@@ -368,7 +368,7 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
   overflow: hidden;
   border: 1px solid var(--feed-status-line);
   border-radius: 10px;
-  background: rgb(255 255 255);
+  background: var(--ui-color-surface);
 }
 
 .feed-status-modal__feed {

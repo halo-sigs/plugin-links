@@ -89,19 +89,23 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 <style scoped>
 .feed-empty {
   min-height: 13rem;
-  border: 1px dashed rgb(212 212 216);
+  border: 1px dashed var(--ui-color-border-strong);
   border-radius: 8px;
   background:
-    linear-gradient(180deg, rgb(255 255 255), rgb(250 250 250)),
-    repeating-linear-gradient(135deg, rgb(24 24 27 / 0.035) 0 1px, transparent 1px 12px);
+    linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-subtle)),
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
+      transparent 1px 12px
+    );
 }
 
 .feed-stream {
   overflow: hidden;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 8px;
-  background: rgb(255 255 255);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-xs);
 }
 
 .feed-stream--compact {
@@ -113,13 +117,13 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-top: 1px solid rgb(244 244 245);
-  background: rgb(250 250 250);
+  border-top: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-subtle);
   padding: 0.75rem;
 }
 
 .feed-stream__loading {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }

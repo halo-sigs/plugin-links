@@ -129,8 +129,8 @@ function itemCountText(count?: number) {
   gap: 0.625rem;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: rgb(250 250 250);
-  color: rgb(63 63 70);
+  background: var(--ui-color-surface-subtle);
+  color: var(--ui-color-foreground-secondary);
   padding: 0.625rem;
   text-align: left;
   transition:
@@ -142,24 +142,24 @@ function itemCountText(count?: number) {
 }
 
 .subscription-item:hover {
-  background: rgb(244 244 245);
-  color: rgb(24 24 27);
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-foreground);
   transform: translateY(-1px);
 }
 
 .subscription-item--active {
-  border-color: rgb(212 212 216);
-  background: linear-gradient(180deg, rgb(255 255 255), rgb(244 244 245));
-  color: rgb(24 24 27);
+  border-color: var(--ui-color-border-strong);
+  background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+  color: var(--ui-color-foreground);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.92),
-    0 1px 2px rgb(15 23 42 / 0.06);
+    inset 0 0 0 1px color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
+    var(--ui-shadow-xs);
 }
 
 .subscription-item--active:hover {
-  border-color: rgb(212 212 216);
-  background: linear-gradient(180deg, rgb(255 255 255), rgb(244 244 245));
-  color: rgb(24 24 27);
+  border-color: var(--ui-color-border-strong);
+  background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+  color: var(--ui-color-foreground);
   transform: none;
 }
 
@@ -167,9 +167,9 @@ function itemCountText(count?: number) {
   width: 1.875rem;
   height: 1.875rem;
   flex: none;
-  border: 1px solid rgb(229 231 235);
+  border: 1px solid var(--ui-color-border);
   border-radius: 7px;
-  background: rgb(255 255 255);
+  background: var(--ui-color-surface);
   object-fit: cover;
 }
 
@@ -178,7 +178,7 @@ function itemCountText(count?: number) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgb(82 82 91);
+  color: var(--ui-color-foreground-secondary);
 }
 
 .subscription-avatar__icon {
@@ -208,26 +208,26 @@ function itemCountText(count?: number) {
 }
 
 .subscription-item__subtitle {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }
 
 .subscription-item--active .subscription-item__subtitle,
 .subscription-item--active .subscription-item__count {
-  color: rgb(82 82 91);
+  color: var(--ui-color-foreground-secondary);
 }
 
 .subscription-item__count {
   flex: none;
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1rem;
 }
 
 .subscription-item__count--muted {
-  color: rgb(161 161 170);
+  color: var(--ui-color-foreground-subtle);
 }
 
 @media (min-width: 1024px) {

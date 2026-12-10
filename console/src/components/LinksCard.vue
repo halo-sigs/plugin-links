@@ -13,9 +13,9 @@ import {
   Toast,
   VButton,
   VCard,
-  VEmpty,
   VDropdown,
   VDropdownItem,
+  VEmpty,
   VSpace,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -226,10 +226,10 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
     <template #header>
       <div class=":uno: px-4 py-2 flex flex-wrap gap-2 w-full items-center justify-between">
         <div class=":uno: flex flex-wrap gap-3 items-center">
-          <div class=":uno: text-sm text-gray-900 font-semibold">
+          <div class=":uno: text-sm text-foreground font-semibold">
             {{ group?.spec?.displayName || "未分组" }}（{{ links.length }}）
           </div>
-          <VSpace v-if="enabledSelect" class=":uno: flex-wrap">
+          <VSpace v-if="enabledSelect" wrap>
             <VButton size="sm" @click="handleSelectAll">全选</VButton>
             <VButton size="sm" @click="selectedLinkNames.length = 0">清空选择</VButton>
             <VButton
@@ -258,7 +258,7 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
             </VButton>
             <VButton size="sm" @click="enabledSelect = false">取消</VButton>
           </VSpace>
-          <VSpace v-else class=":uno: flex-wrap">
+          <VSpace v-else wrap>
             <VDropdown v-if="links.length || group">
               <VButton size="sm" variant="ghost" shape="circle" label="更多操作">
                 <IconMore />

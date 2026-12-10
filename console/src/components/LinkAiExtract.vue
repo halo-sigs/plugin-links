@@ -89,29 +89,23 @@ function open() {
         </template>
         从评论识别
       </VButton>
-      <span class=":uno: text-xs text-gray-500">通过 AI 从访客评论中提取友链信息</span>
+      <span class=":uno: text-xs text-foreground-muted">通过 AI 从访客评论中提取友链信息</span>
     </div>
     <VCard v-else variant="soft">
       <div class=":uno: space-y-4">
         <div class=":uno: flex items-center justify-between">
-        <div class=":uno: flex gap-2 items-center">
-          <MdiRobot class=":uno: text-blue-600 size-5" />
-          <span class=":uno: text-sm text-gray-900 font-semibold">从评论识别友链</span>
-        </div>
-        <VButton
-          size="xs"
-          variant="ghost"
-          shape="circle"
-          label="关闭"
-          @click="showPanel = false"
-        >
-          <template #icon>
-            <IconClose />
-          </template>
-        </VButton>
+          <div class=":uno: flex gap-2 items-center">
+            <MdiRobot class=":uno: text-primary size-5" />
+            <span class=":uno: text-sm text-foreground font-semibold">从评论识别友链</span>
+          </div>
+          <VButton size="xs" variant="ghost" shape="circle" label="关闭" @click="showPanel = false">
+            <template #icon>
+              <IconClose />
+            </template>
+          </VButton>
         </div>
 
-        <p class=":uno: text-xs text-gray-500">从最新评论中提取网站地址、名称、Logo、描述和 RSS 订阅地址。</p>
+        <p class=":uno: text-xs text-foreground-muted">从最新评论中提取网站地址、名称、Logo、描述和 RSS 订阅地址。</p>
 
         <VButton size="sm" :loading="isLoadingComments" @click="handleFetchComments">
           <template #icon>
@@ -121,35 +115,35 @@ function open() {
         </VButton>
 
         <div v-if="isLoadingComments" class=":uno: py-6 flex justify-center">
-          <VLoading class=":uno: text-gray-400 size-5" />
+          <VLoading class=":uno: text-foreground-subtle size-5" />
         </div>
 
         <div
           v-else-if="recentComments.length"
-          class=":uno: border border-gray-200 rounded-lg max-h-52 overflow-y-auto divide-gray-100 divide-y"
+          class=":uno: border border-border rounded-lg max-h-52 overflow-y-auto divide-border divide-y"
         >
           <div
             v-for="comment in displayComments"
             :key="comment.name"
             class=":uno: px-3 py-2.5 cursor-pointer transition-colors"
-            :class="selectedCommentName === comment.name ? ':uno: bg-blue-50/60' : ':uno: hover:bg-gray-50'"
+            :class="selectedCommentName === comment.name ? ':uno: bg-primary-soft' : ':uno: hover:bg-surface-hover-subtle'"
             @click="selectComment(comment)"
           >
             <div class=":uno: flex gap-2 items-center justify-between">
               <div class=":uno: flex gap-2 min-w-0 items-center">
                 <span
                   class=":uno: rounded-full flex-none size-2 inline-block"
-                  :class="selectedCommentName === comment.name ? ':uno: bg-blue-500' : ':uno: bg-gray-300'"
+                  :class="selectedCommentName === comment.name ? ':uno: bg-primary' : ':uno: bg-border-strong'"
                 ></span>
-                <span class=":uno: text-sm text-gray-900 font-medium truncate">
+                <span class=":uno: text-sm text-foreground font-medium truncate">
                   {{ comment.ownerName || "匿名" }}
                 </span>
               </div>
-              <span class=":uno: text-xs text-gray-400 flex-none">
+              <span class=":uno: text-xs text-foreground-subtle flex-none">
                 {{ utils.date.timeAgo(comment.creationTime) }}
               </span>
             </div>
-            <p class=":uno: text-xs text-gray-500 mt-1 pl-4 line-clamp-2">
+            <p class=":uno: text-xs text-foreground-muted mt-1 pl-4 line-clamp-2">
               {{ comment.plainContent }}
             </p>
           </div>

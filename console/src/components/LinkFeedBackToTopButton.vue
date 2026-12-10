@@ -118,13 +118,11 @@ onUnmounted(() => {
   height: 2.5rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgb(228 228 231);
+  border: 1px solid var(--ui-color-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.92);
-  box-shadow:
-    0 8px 22px rgb(15 23 42 / 0.1),
-    0 1px 2px rgb(15 23 42 / 0.06);
-  color: rgb(63 63 70);
+  background: color-mix(in oklab, var(--ui-color-surface) 92%, transparent);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-color-foreground-secondary);
   cursor: pointer;
   transition:
     background-color 0.18s ease,
@@ -136,12 +134,10 @@ onUnmounted(() => {
 }
 
 .feed-back-to-top:hover {
-  border-color: rgb(212 212 216);
-  background: rgb(255 255 255);
-  box-shadow:
-    0 10px 24px rgb(15 23 42 / 0.12),
-    0 1px 2px rgb(15 23 42 / 0.08);
-  color: rgb(24 24 27);
+  border-color: var(--ui-color-border-strong);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-color-foreground);
   transform: translateY(-1px);
 }
 
@@ -150,7 +146,7 @@ onUnmounted(() => {
 }
 
 .feed-back-to-top:focus-visible {
-  outline: 3px solid rgb(24 24 27 / 0.16);
+  outline: 3px solid var(--ui-color-ring);
   outline-offset: 3px;
 }
 

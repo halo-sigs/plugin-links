@@ -61,11 +61,11 @@ async function handleSave() {
   <VModal title="调整分组排序" ref="modal" :centered="false" :mount-to-body="true" :width="600" @close="emit('close')">
     <div>
       <VLoading v-if="isLoading" />
-      <VueDraggable v-model="groups" class=":uno: rounded-base overflow-hidden border divide-y divide-gray-100">
+      <VueDraggable v-model="groups" class=":uno: rounded-base overflow-hidden border border-border divide-y divide-border">
         <div
           v-for="group in groups"
           :key="group.metadata?.name"
-          class=":uno: flex cursor-move items-center gap-2 px-3 py-2 text-sm text-gray-600 font-semibold transition-colors hover:text-gray-900"
+          class=":uno: flex cursor-move items-center gap-2 px-3 py-2 text-sm text-foreground-secondary font-semibold transition-colors hover:text-foreground"
         >
           <RiDragMove2Line class=":uno: size-4" />
           <div>

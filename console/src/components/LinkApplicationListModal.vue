@@ -179,7 +179,7 @@ function handleCleanup() {
                   <a
                     :href="app.spec.url"
                     target="_blank"
-                    class=":uno: text-gray-600 opacity-0 transition-all hover:text-gray-900 group-hover:opacity-100"
+                    class=":uno: text-foreground-secondary opacity-0 transition-all hover:text-foreground group-hover:opacity-100"
                     @click.stop
                   >
                     <IconExternalLinkLine class=":uno: h-3.5 w-3.5" />

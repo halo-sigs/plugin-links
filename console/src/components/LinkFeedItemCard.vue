@@ -202,15 +202,15 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
 }
 
 .feed-item + .feed-item {
-  border-top: 1px solid rgb(244 244 245);
+  border-top: 1px solid var(--ui-color-border);
 }
 
 .feed-item:hover {
-  background: rgb(250 250 250);
+  background: var(--ui-color-surface-subtle);
 }
 
 .feed-item--read {
-  background: rgb(250 250 250 / 0.72);
+  background: color-mix(in oklab, var(--ui-color-surface-subtle) 72%, transparent);
 }
 
 .feed-item--compact {
@@ -218,14 +218,14 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
 }
 
 .feed-item--selected {
-  background: rgb(239 246 255 / 0.55);
+  background: var(--ui-color-primary-soft);
 }
 
 .feed-item__checkbox {
   width: 1rem;
   height: 1rem;
   flex: none;
-  accent-color: rgb(24 24 27);
+  accent-color: var(--ui-color-primary);
   cursor: pointer;
 }
 
@@ -239,12 +239,12 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 999px;
-  background: rgb(22 163 74);
-  box-shadow: 0 0 0 4px rgb(22 163 74 / 0.1);
+  background: var(--ui-color-success);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ui-color-success) 10%, transparent);
 }
 
 .feed-item__dot--read {
-  background: rgb(212 212 216);
+  background: var(--ui-color-border-strong);
   box-shadow: none;
 }
 
@@ -265,7 +265,7 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }
@@ -274,7 +274,7 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   min-width: 0;
   max-width: 14rem;
   overflow: hidden;
-  color: rgb(63 63 70);
+  color: var(--ui-color-foreground-secondary);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -304,7 +304,7 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   align-items: center;
   gap: 0.375rem;
   overflow: hidden;
-  color: rgb(24 24 27);
+  color: var(--ui-color-foreground);
   font-size: 0.9375rem;
   font-weight: 650;
   line-height: 1.375rem;
@@ -319,11 +319,11 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
 }
 
 .feed-item__title--link:hover {
-  color: rgb(0 112 243);
+  color: var(--ui-color-primary);
 }
 
 .feed-item--read .feed-item__title {
-  color: rgb(82 82 91);
+  color: var(--ui-color-foreground-secondary);
 }
 
 .feed-item__external-icon {
@@ -337,7 +337,7 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   display: -webkit-box;
   overflow: hidden;
   margin: 0.5rem 0 0;
-  color: rgb(82 82 91);
+  color: var(--ui-color-foreground-secondary);
   font-size: 0.875rem;
   line-height: 1.5;
   -webkit-box-orient: vertical;
@@ -345,7 +345,7 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
 }
 
 .feed-item--read .feed-item__summary {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
 }
 
 .feed-item__badges {

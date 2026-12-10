@@ -158,9 +158,9 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
     </VAlert>
 
     <div
-      class=":uno: mb-4 flex flex-col gap-3 border border-gray-200 rounded-lg bg-white/90 p-3 shadow-sm md:flex-row md:items-center md:justify-between"
+      class=":uno: mb-4 flex flex-col gap-3 border border-border rounded-lg bg-surface/90 p-3 shadow-xs md:flex-row md:items-center md:justify-between"
     >
-      <VSpace class=":uno: flex-wrap">
+      <VSpace wrap>
         <VButton size="sm" @click="groupCreationModalVisible = true">新建分组</VButton>
         <VButton size="sm" @click="groupSortModalVisible = true">调整排序</VButton>
         <VButton size="sm" @click="linkImportModalVisible = true">批量导入</VButton>
@@ -194,7 +194,7 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
       >
       </LinksCard>
     </div>
-    <div v-else class=":uno: border rounded-base border-dashed">
+    <div v-else class=":uno: border border-border rounded-base border-dashed">
       <VEmpty size="sm" :show-image="false" title="暂无符合条件的链接" />
     </div>
   </div>
