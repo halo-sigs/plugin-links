@@ -1,3 +1,6 @@
+# Halo 2.28 preview packages reference each other through pkg.pr.new URLs.
+blockExoticSubdeps: false
+
 allowBuilds:
   core-js: true
   vue-demi: true

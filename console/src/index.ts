@@ -1,3 +1,4 @@
+import "virtual:uno.css";
 import { definePlugin, type CommentSubjectRefProvider, type CommentSubjectRefResult } from "@halo-dev/ui-shared";
 import { markRaw } from "vue";
 import Rss2FillIcon from "~icons/mingcute/rss-2-fill";
