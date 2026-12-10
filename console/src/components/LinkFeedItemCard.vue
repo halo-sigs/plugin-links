@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { LinkFeedItem } from "@/api/generated";
 import { useLinkFeedItemActions } from "@/composables/use-link-feed-item-actions";
-import { IconExternalLinkLine, VButton } from "@halo-dev/components";
+import { IconExternalLinkLine, VButton, VTag } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { computed } from "vue";
 import CalendarTimeAddFillIcon from "~icons/mingcute/calendar-time-add-fill?width=unset&height=unset";
@@ -87,79 +87,71 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
           <VButton
             v-if="isHiddenMode && unhideable"
             size="sm"
-            ghost
-            class=":uno: feed-item__action"
-            aria-label="恢复显示"
-            v-tooltip="{
-              content: '恢复显示',
-            }"
+            variant="ghost"
+            shape="circle"
+            label="恢复显示"
             @click="emit('unhide')"
           >
-            <EyeLineIcon class=":uno: feed-item__action-icon" />
+            <template #icon>
+              <EyeLineIcon />
+            </template>
           </VButton>
           <template v-if="!isHiddenMode">
             <VButton
               size="sm"
-              ghost
-              class=":uno: feed-item__action"
-              :aria-label="item.favorite ? '取消收藏' : '收藏'"
-              v-tooltip="{
-                content: item.favorite ? '取消收藏' : '收藏',
-              }"
+              variant="ghost"
+              shape="circle"
+              :color="item.favorite ? 'warning' : 'neutral'"
+              :label="item.favorite ? '取消收藏' : '收藏'"
               @click="toggleFavorite()"
               :disabled="isMarkingFavorite"
             >
-              <StarFillIcon
-                v-if="item.favorite"
-                class=":uno: feed-item__action-icon feed-item__action-icon--favorite"
-              />
-              <StarLineIcon v-else class=":uno: feed-item__action-icon" />
+              <template #icon>
+                <StarFillIcon v-if="item.favorite" />
+                <StarLineIcon v-else />
+              </template>
             </VButton>
             <VButton
               v-if="itemActionMode === 'all'"
               size="sm"
-              ghost
-              class=":uno: feed-item__action"
-              :aria-label="item.readLater ? '移出稍后阅读' : '稍后阅读'"
+              variant="ghost"
+              shape="circle"
+              :color="item.readLater ? 'info' : 'neutral'"
+              :label="item.readLater ? '移出稍后阅读' : '稍后阅读'"
               :disabled="isMarkingReadLater"
-              v-tooltip="{
-                content: item.readLater ? '移出稍后阅读' : '稍后阅读',
-              }"
               @click="toggleReadLater()"
             >
-              <CalendarTimeAddFillIcon
-                v-if="item.readLater"
-                class=":uno: feed-item__action-icon feed-item__action-icon--read-later"
-              />
-              <CalendarTimeAddLineIcon v-else class=":uno: feed-item__action-icon" />
+              <template #icon>
+                <CalendarTimeAddFillIcon v-if="item.readLater" />
+                <CalendarTimeAddLineIcon v-else />
+              </template>
             </VButton>
             <VButton
               v-if="itemActionMode === 'all'"
               size="sm"
-              ghost
-              class=":uno: feed-item__action"
-              :aria-label="readActionLabel"
+              variant="ghost"
+              shape="circle"
+              :color="item.read ? 'success' : 'neutral'"
+              :label="readActionLabel"
               :disabled="isMarkingRead"
-              v-tooltip="{
-                content: readActionLabel,
-              }"
               @click="toggleRead()"
             >
-              <MailOpenLineIcon v-if="!item.read" class=":uno: feed-item__action-icon" />
-              <MailLineIcon v-else class=":uno: feed-item__action-icon feed-item__action-icon--unread" />
+              <template #icon>
+                <MailOpenLineIcon v-if="!item.read" />
+                <MailLineIcon v-else />
+              </template>
             </VButton>
             <VButton
               v-if="hideable && itemActionMode === 'all'"
               size="sm"
-              ghost
-              class=":uno: feed-item__action"
-              aria-label="隐藏文章"
-              v-tooltip="{
-                content: '隐藏文章',
-              }"
+              variant="ghost"
+              shape="circle"
+              label="隐藏文章"
               @click="emit('hide')"
             >
-              <EyeCloseLineIcon class=":uno: feed-item__action-icon" />
+              <template #icon>
+                <EyeCloseLineIcon />
+              </template>
             </VButton>
           </template>
         </div>
@@ -186,11 +178,11 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
         </p>
 
         <div class=":uno: feed-item__badges">
-          <span class=":uno: feed-item__badge" :class="{ ':uno: feed-item__badge--unread': !item.read }">
+          <VTag :color="item.read ? 'neutral' : 'success'" variant="soft" size="sm">
             {{ item.read ? "已读" : "未读" }}
-          </span>
-          <span v-if="item.favorite" class=":uno: feed-item__badge feed-item__badge--favorite">已收藏</span>
-          <span v-if="item.readLater" class=":uno: feed-item__badge feed-item__badge--read-later">稍后阅读</span>
+          </VTag>
+          <VTag v-if="item.favorite" color="warning" variant="soft" size="sm">已收藏</VTag>
+          <VTag v-if="item.readLater" color="info" variant="soft" size="sm">稍后阅读</VTag>
         </div>
       </div>
     </div>
@@ -300,24 +292,6 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   gap: 0.25rem;
 }
 
-.feed-item__action-icon {
-  width: 100%;
-  height: 100%;
-  color: rgb(82 82 91);
-}
-
-.feed-item__action-icon--favorite {
-  color: rgb(202 138 4);
-}
-
-.feed-item__action-icon--read-later {
-  color: rgb(37 99 235 / 0.78);
-}
-
-.feed-item__action-icon--unread {
-  color: rgb(22 163 74);
-}
-
 .feed-item__body {
   min-width: 0;
   padding-top: 0.375rem;
@@ -379,37 +353,6 @@ const { isMarkingFavorite, isMarkingRead, isMarkingReadLater, openItem, toggleFa
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 0.75rem;
-}
-
-.feed-item__badge {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 999px;
-  background: rgb(250 250 250);
-  color: rgb(82 82 91);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
-  padding: 0.1875rem 0.5rem;
-}
-
-.feed-item__badge--unread {
-  border-color: rgb(187 247 208);
-  background: rgb(240 253 244);
-  color: rgb(21 128 61);
-}
-
-.feed-item__badge--favorite {
-  border-color: rgb(254 240 138);
-  background: rgb(254 252 232);
-  color: rgb(161 98 7);
-}
-
-.feed-item__badge--read-later {
-  border-color: rgb(219 234 254);
-  background: rgb(239 246 255 / 0.72);
-  color: rgb(30 64 175);
 }
 
 @media (max-width: 767px) {

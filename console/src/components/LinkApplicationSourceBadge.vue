@@ -12,7 +12,7 @@ const source = computed(() => linkApplicationSourceMeta(props.application));
 </script>
 
 <template>
-  <VTag :type="source.tagType" size="sm">
+  <VTag :color="source.tagColor" size="sm">
     {{ source.label }}
   </VTag>
 </template>

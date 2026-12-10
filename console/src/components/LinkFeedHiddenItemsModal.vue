@@ -105,10 +105,10 @@ async function handleReload() {
           {{ selectedCount ? `已选 ${selectedCount} 篇` : "勾选文章后可批量恢复" }}
         </span>
         <VSpace class=":uno: flex-wrap">
-          <VButton size="sm" ghost :disabled="!items.length || allLoadedSelected" @click="selectAllLoaded">
+          <VButton size="sm" variant="ghost" :disabled="!items.length || allLoadedSelected" @click="selectAllLoaded">
             全选已加载
           </VButton>
-          <VButton size="sm" ghost :disabled="!selectedCount" @click="clearSelection">取消选择</VButton>
+          <VButton size="sm" variant="ghost" :disabled="!selectedCount" @click="clearSelection">取消选择</VButton>
           <VButton size="sm" :disabled="!selectedCount" :loading="isUpdating" @click="handleBatchUnhide">
             恢复所选{{ selectedCount ? ` (${selectedCount})` : "" }}
           </VButton>
@@ -130,7 +130,7 @@ async function handleReload() {
 
     <template #footer>
       <VSpace>
-        <VButton type="secondary" :loading="isLoading" @click="handleReload()">重新加载</VButton>
+        <VButton :loading="isLoading" @click="handleReload()">重新加载</VButton>
         <VButton @click="modal?.close()">关闭</VButton>
       </VSpace>
     </template>

@@ -9,7 +9,18 @@ import {
   type LinkFeedStatusTone,
 } from "@/composables/link-feed-status";
 import { linkFeedUnreadCount } from "@/composables/use-link-feed-unread-summary";
-import { VButton, VModal, VSpace } from "@halo-dev/components";
+import {
+  VAlert,
+  VButton,
+  VDescription,
+  VDescriptionItem,
+  VEmpty,
+  VModal,
+  VSpace,
+  VStatusDot,
+  VTag,
+  type StatusDotState,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { computed, useTemplateRef } from "vue";
 
@@ -166,6 +177,23 @@ function feedStatusLabel(status: RssFeedStatus) {
   }
   return "等待获取";
 }
+
+function toneColor(tone: LinkFeedStatusTone): "success" | "warning" | "danger" | "neutral" {
+  if (tone === "success" || tone === "warning" || tone === "danger") {
+    return tone;
+  }
+  return "neutral";
+}
+
+function toneState(tone: LinkFeedStatusTone): StatusDotState {
+  if (tone === "danger") {
+    return "error";
+  }
+  if (tone === "muted") {
+    return "default";
+  }
+  return tone;
+}
 </script>
 
 <template>
@@ -179,39 +207,39 @@ function feedStatusLabel(status: RssFeedStatus) {
     @close="emit('close')"
   >
     <div class=":uno: feed-status-modal">
-      <section class=":uno: feed-status-modal__summary">
-        <span
-          class=":uno: feed-status-modal__dot"
-          :class="`:uno: feed-status-modal__dot--${selectedStatus.tone}`"
-        ></span>
-        <div class=":uno: feed-status-modal__summary-copy">
-          <span class=":uno: feed-status-modal__state-label">{{ selectedStatus.label }}</span>
-          <p class=":uno: feed-status-modal__description">{{ selectedStatus.description }}</p>
-        </div>
-      </section>
+      <VAlert
+        :color="toneColor(selectedStatus.tone)"
+        :title="selectedStatus.label"
+        :description="selectedStatus.description"
+        :closable="false"
+      />
 
       <section class=":uno: feed-status-modal__section">
-        <div class=":uno: feed-status-modal__section-heading">
-          <h3 class=":uno: feed-status-modal__section-title">{{ isAggregate ? "汇总" : "订阅信息" }}</h3>
-        </div>
-        <dl class=":uno: feed-status-modal__metrics">
-          <div v-for="item in isAggregate ? aggregateDetails : selectedOverviewDetails" :key="item.label">
-            <dt class=":uno: feed-status-modal__metric-label">{{ item.label }}</dt>
-            <dd class=":uno: feed-status-modal__metric-value">{{ item.value }}</dd>
-          </div>
-        </dl>
+        <VDescription
+          :title="isAggregate ? '汇总' : '订阅信息'"
+          :columns="4"
+          size="sm"
+          bordered
+        >
+          <VDescriptionItem
+            v-for="item in isAggregate ? aggregateDetails : selectedOverviewDetails"
+            :key="item.label"
+            :label="item.label"
+          >
+            <span class=":uno: font-semibold tabular-nums">{{ item.value }}</span>
+          </VDescriptionItem>
+        </VDescription>
       </section>
 
       <section v-if="selectedLink" class=":uno: feed-status-modal__section">
-        <div class=":uno: feed-status-modal__section-heading">
-          <h3 class=":uno: feed-status-modal__section-title">运行状态</h3>
-        </div>
-        <dl class=":uno: feed-status-modal__detail-list">
-          <div v-for="item in selectedActivityDetails" :key="item.label">
-            <dt>{{ item.label }}</dt>
-            <dd>{{ item.value }}</dd>
-          </div>
-        </dl>
+        <VDescription title="运行状态" :columns="2" size="sm" bordered>
+          <VDescriptionItem
+            v-for="item in selectedActivityDetails"
+            :key="item.label"
+            :label="item.label"
+            :content="item.value"
+          />
+        </VDescription>
       </section>
 
       <section v-if="selectedLink" class=":uno: feed-status-modal__section">
@@ -224,9 +252,9 @@ function feedStatusLabel(status: RssFeedStatus) {
         <div class=":uno: feed-status-modal__feeds">
           <article v-for="feed in feedDetails" :key="feed.url" class=":uno: feed-status-modal__feed">
             <div class=":uno: feed-status-modal__feed-header">
-              <span class=":uno: feed-status-modal__dot" :class="`:uno: feed-status-modal__dot--${feed.tone}`"></span>
+              <VStatusDot :state="toneState(feed.tone)" :label="feed.label" />
               <strong class=":uno: feed-status-modal__feed-url">{{ feed.url }}</strong>
-              <span class=":uno: feed-status-modal__feed-label">{{ feed.label }}</span>
+              <VTag :color="toneColor(feed.tone)" size="sm" variant="soft">{{ feed.label }}</VTag>
             </div>
             <dl class=":uno: feed-status-modal__feed-grid">
               <div v-for="item in feed.items" :key="item.label">
@@ -248,18 +276,15 @@ function feedStatusLabel(status: RssFeedStatus) {
             :key="link.name"
             class=":uno: feed-status-modal__attention-row"
           >
-            <span class=":uno: feed-status-modal__dot" :class="`:uno: feed-status-modal__dot--${link.tone}`"></span>
+            <VStatusDot :state="toneState(link.tone)" :label="link.label" />
             <div class=":uno: feed-status-modal__attention-copy">
               <strong class=":uno: feed-status-modal__attention-title">{{ link.title }}</strong>
               <p class=":uno: feed-status-modal__description">{{ link.description }}</p>
             </div>
-            <span class=":uno: feed-status-modal__attention-label">{{ link.label }}</span>
+            <VTag :color="toneColor(link.tone)" size="sm" variant="soft">{{ link.label }}</VTag>
           </article>
         </div>
-        <p v-else class=":uno: feed-status-modal__empty">
-          <span class=":uno: feed-status-modal__dot feed-status-modal__dot--success" aria-hidden="true"></span>
-          所有订阅最近均成功获取
-        </p>
+        <VEmpty v-else size="sm" :show-image="false" title="所有订阅最近均成功获取" />
       </section>
     </div>
 
@@ -285,70 +310,11 @@ function feedStatusLabel(status: RssFeedStatus) {
   color: var(--feed-status-text);
 }
 
-.feed-status-modal__summary {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0.625rem;
-  border: 1px solid var(--feed-status-line);
-  border-radius: 10px;
-  background: var(--feed-status-surface);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(0 0 0 / 0.03);
-  padding: 0.875rem 1rem;
-}
-
-.feed-status-modal__summary-copy {
-  min-width: 0;
-}
-
-.feed-status-modal__state-label {
-  display: block;
-  color: var(--feed-status-text);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  line-height: 1.25rem;
-}
-
-.feed-status-modal__description,
-.feed-status-modal__empty {
+.feed-status-modal__description {
   margin: 0;
   color: rgb(82 82 91);
   font-size: 0.8125rem;
   line-height: 1.25rem;
-}
-
-.feed-status-modal__dot {
-  display: inline-flex;
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: none;
-  border-radius: 999px;
-  background: currentColor;
-  box-shadow: 0 0 0 0.25rem currentColor;
-  opacity: 0.9;
-}
-
-.feed-status-modal__dot--success {
-  color: rgb(34 197 94 / 0.16);
-  background: rgb(22 163 74);
-}
-
-.feed-status-modal__dot--warning {
-  color: rgb(234 179 8 / 0.18);
-  background: rgb(202 138 4);
-}
-
-.feed-status-modal__dot--danger {
-  color: rgb(239 68 68 / 0.16);
-  background: rgb(220 38 38);
-}
-
-.feed-status-modal__dot--muted {
-  color: rgb(161 161 170 / 0.22);
-  background: rgb(113 113 122);
 }
 
 .feed-status-modal__section {
@@ -383,67 +349,12 @@ function feedStatusLabel(status: RssFeedStatus) {
   line-height: 1rem;
 }
 
-.feed-status-modal__metrics {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--feed-status-line);
-  border-radius: 10px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  background: rgb(255 255 255);
-}
-
-.feed-status-modal__metrics div {
-  min-width: 0;
-  border-left: 1px solid var(--feed-status-line-soft);
-  padding: 0.8125rem 0.875rem;
-}
-
-.feed-status-modal__metrics div:first-child {
-  border-left: 0;
-}
-
-.feed-status-modal__metric-label,
-.feed-status-modal__detail-list dt,
 .feed-status-modal__feed-grid dt {
   color: var(--feed-status-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }
 
-.feed-status-modal__metric-value {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  margin: 0.375rem 0 0;
-  color: var(--feed-status-text);
-  font-feature-settings: "tnum";
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.35rem;
-}
-
-.feed-status-modal__detail-list {
-  overflow: hidden;
-  border: 1px solid var(--feed-status-line);
-  border-radius: 10px;
-  margin: 0;
-  background: rgb(255 255 255);
-}
-
-.feed-status-modal__detail-list div {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  gap: 1rem;
-  border-top: 1px solid var(--feed-status-line-soft);
-  padding: 0.625rem 0.875rem;
-}
-
-.feed-status-modal__detail-list div:first-child {
-  border-top: 0;
-}
-
-.feed-status-modal__detail-list dd,
 .feed-status-modal__feed-grid dd {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -489,13 +400,6 @@ function feedStatusLabel(status: RssFeedStatus) {
   line-height: 1.25rem;
 }
 
-.feed-status-modal__feed-label,
-.feed-status-modal__attention-label {
-  color: var(--feed-status-muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
 .feed-status-modal__feed-grid {
   display: grid;
   overflow: hidden;
@@ -535,27 +439,11 @@ function feedStatusLabel(status: RssFeedStatus) {
   min-width: 0;
 }
 
-.feed-status-modal__empty {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  border: 1px solid var(--feed-status-line);
-  border-radius: 10px;
-  background: rgb(255 255 255);
-  padding: 0.875rem;
-}
-
 @media (max-width: 767px) {
-  .feed-status-modal__summary {
-    align-items: start;
-  }
-
-  .feed-status-modal__metrics,
   .feed-status-modal__feed-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .feed-status-modal__metrics div,
   .feed-status-modal__feed-grid div,
   .feed-status-modal__feed-grid div:nth-child(3n + 1),
   .feed-status-modal__feed-grid div:nth-child(-n + 3) {
@@ -563,19 +451,13 @@ function feedStatusLabel(status: RssFeedStatus) {
     border-top: 1px solid var(--feed-status-line-soft);
   }
 
-  .feed-status-modal__metrics div:first-child,
   .feed-status-modal__feed-grid div:first-child {
     border-top: 0;
   }
 
-  .feed-status-modal__detail-list div,
   .feed-status-modal__attention-row,
   .feed-status-modal__feed-header {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .feed-status-modal__dot {
-    margin-top: 0.375rem;
   }
 }
 </style>

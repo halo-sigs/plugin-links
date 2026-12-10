@@ -8,7 +8,7 @@ import type { RouteLocationRaw } from "vue-router";
 
 export interface LinkApplicationSourceMeta {
   label: string;
-  tagType: "default" | "primary" | "success";
+  tagColor: "neutral" | "primary" | "success";
 }
 
 export interface LinkApplicationSubjectMeta {
@@ -19,11 +19,11 @@ export interface LinkApplicationSubjectMeta {
 const linkApplicationSourceMetas: Record<OriginTypeEnum, LinkApplicationSourceMeta> = {
   FORM: {
     label: "表单申请",
-    tagType: "primary",
+    tagColor: "primary",
   },
   COMMENT: {
     label: "评论识别",
-    tagType: "success",
+    tagColor: "success",
   },
 };
 

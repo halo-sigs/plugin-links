@@ -144,11 +144,18 @@ function handleCleanup() {
 <template>
   <VModal ref="modal" title="友链申请" :width="900" :mount-to-body="true" :centered="false" @close="emit('close')">
     <div>
-      <div class=":uno: mb-3 flex flex-wrap items-center gap-2">
+      <div class=":uno: mb-3 flex flex-wrap gap-2 items-center">
         <FilterDropdown v-model="statusFilter" label="状态" :items="statusFilterOptions" />
         <FilterDropdown v-model="originTypeFilter" label="来源" :items="originTypeFilterOptions" />
         <div class=":uno: ml-auto">
-          <VButton size="sm" type="danger" ghost :disabled="!total" :loading="isCleaningUp" @click="handleCleanup">
+          <VButton
+            size="sm"
+            color="danger"
+            variant="ghost"
+            :disabled="!total"
+            :loading="isCleaningUp"
+            @click="handleCleanup"
+          >
             清理
           </VButton>
         </div>
@@ -158,7 +165,7 @@ function handleCleanup() {
 
       <VEmpty v-else-if="!applications.length" title="暂无符合条件的申请" />
 
-      <div v-else class=":uno: rounded-base overflow-hidden border">
+      <div v-else class=":uno: border rounded-base overflow-hidden">
         <VEntityContainer>
           <VEntity v-for="app in applications" :key="app.metadata.name">
             <template #start>

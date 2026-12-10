@@ -100,7 +100,7 @@ const title = computed(() => {
     <template #footer>
       <VSpace>
         <!-- @vue-ignore -->
-        <VButton :loading="isPending" type="secondary" @click="$formkit.submit('link-form')"> 保存 </VButton>
+        <VButton :loading="isPending" @click="$formkit.submit('link-form')"> 保存 </VButton>
         <VButton @click="modal?.close()">取消</VButton>
       </VSpace>
     </template>
