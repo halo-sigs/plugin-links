@@ -104,7 +104,7 @@ async function handleReload() {
         <span class=":uno: hidden-feed__selection" role="status">
           {{ selectedCount ? `已选 ${selectedCount} 篇` : "勾选文章后可批量恢复" }}
         </span>
-        <VSpace class=":uno: flex-wrap">
+        <VSpace wrap>
           <VButton size="sm" variant="ghost" :disabled="!items.length || allLoadedSelected" @click="selectAllLoaded">
             全选已加载
           </VButton>
@@ -154,7 +154,7 @@ async function handleReload() {
 }
 
 .hidden-feed__selection {
-  color: rgb(113 113 122);
+  color: var(--ui-color-foreground-muted);
   font-size: 0.8125rem;
   line-height: 1.125rem;
 }

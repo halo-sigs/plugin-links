@@ -348,14 +348,14 @@ function handleDelete() {
   <VModal ref="modal" :title="modalTitle" :width="600" :mount-to-body="true" :centered="false" @close="emit('close')">
     <div class=":uno: space-y-4">
       <div
-        class=":uno: px-3.5 py-2.5 border border-gray-200 rounded-lg bg-gray-50 flex flex-wrap gap-x-4 gap-y-2 items-center"
+        class=":uno: px-3.5 py-2.5 border border-border rounded-lg bg-surface-subtle flex flex-wrap gap-x-4 gap-y-2 items-center"
       >
         <VTag :color="statusMeta.tagColor" size="sm">
           {{ statusMeta.label }}
         </VTag>
         <LinkApplicationSourceBadge :application="application" />
-        <span v-if="application.spec.email" class=":uno: text-sm text-gray-600 inline-flex gap-1.5 items-center">
-          <MingcuteMailLine class=":uno: text-gray-400 size-3.5" />
+        <span v-if="application.spec.email" class=":uno: text-sm text-foreground-secondary inline-flex gap-1.5 items-center">
+          <MingcuteMailLine class=":uno: text-foreground-subtle size-3.5" />
           {{ application.spec.email }}
         </span>
       </div>
@@ -420,12 +420,15 @@ function handleDelete() {
               }"
               type="button"
               aria-label="验证反链"
-              class=":uno: group px-3 border-0 border-l border-gray-200 bg-transparent flex h-full cursor-pointer transition-all items-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class=":uno: group px-3 border-0 border-l border-border bg-transparent flex h-full cursor-pointer transition-all items-center hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="isVerifying"
               @click="handleVerify"
             >
-              <VLoading v-if="isVerifying" class=":uno: text-gray-500 size-4" />
-              <MingcuteEarth3Line v-else class=":uno: text-gray-500 size-4 group-hover:text-gray-700" />
+              <VLoading v-if="isVerifying" class=":uno: text-foreground-muted size-4" />
+              <MingcuteEarth3Line
+                v-else
+                class=":uno: text-foreground-muted size-4 group-hover:text-foreground-secondary"
+              />
             </button>
           </template>
         </FormKit>
@@ -444,7 +447,7 @@ function handleDelete() {
       <VDescription v-else size="sm" bordered>
         <VDescriptionItem label="网站名称">{{ frozenFields.displayName }}</VDescriptionItem>
         <VDescriptionItem label="链接地址">
-          <a :href="frozenFields.url" target="_blank" class=":uno: text-blue-600 break-all hover:underline">
+          <a :href="frozenFields.url" target="_blank" class=":uno: text-primary-strong break-all hover:underline">
             {{ frozenFields.url }}
           </a>
         </VDescriptionItem>
@@ -454,7 +457,7 @@ function handleDelete() {
         </VDescriptionItem>
         <VDescriptionItem label="分配分组">{{ frozenGroupLabel }}</VDescriptionItem>
         <VDescriptionItem v-if="frozenFields.backlink" label="反链地址">
-          <a :href="frozenFields.backlink" target="_blank" class=":uno: text-blue-600 break-all hover:underline">
+          <a :href="frozenFields.backlink" target="_blank" class=":uno: text-primary-strong break-all hover:underline">
             {{ frozenFields.backlink }}
           </a>
         </VDescriptionItem>

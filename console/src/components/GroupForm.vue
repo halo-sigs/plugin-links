@@ -42,10 +42,10 @@ async function onSubmit(data: GroupFormState) {
     <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
       <div class=":uno: md:col-span-1">
         <div class=":uno: sticky top-0">
-          <span class=":uno: text-base text-gray-900 font-medium"> 常规 </span>
+          <span class=":uno: text-base text-foreground font-medium"> 常规 </span>
         </div>
       </div>
-      <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+      <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
         <FormKit
           type="text"
           name="displayName"
@@ -58,16 +58,16 @@ async function onSubmit(data: GroupFormState) {
   </FormKit>
 
   <div class=":uno: py-5">
-    <div class=":uno: border-t border-gray-200"></div>
+    <div class=":uno: border-t border-border"></div>
   </div>
 
   <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
     <div class=":uno: md:col-span-1">
       <div class=":uno: sticky top-0">
-        <span class=":uno: text-base text-gray-900 font-medium"> 元数据 </span>
+        <span class=":uno: text-base text-foreground font-medium"> 元数据 </span>
       </div>
     </div>
-    <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+    <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
       <AnnotationsForm
         :key="name"
         ref="annotationsForm"
