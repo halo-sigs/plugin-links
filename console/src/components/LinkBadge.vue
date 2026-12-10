@@ -9,7 +9,7 @@ import {
 import { QK_LINK_GROUPS } from "@/composables/use-group-fetch";
 import { invalidateLinkFeedItemSummary } from "@/composables/use-link-feed-item-summary";
 import { QK_GROUPS_WITH_LINKS, QK_RSS_GROUPS_WITH_LINKS } from "@/composables/use-link-fetch";
-import { Dialog, IconExternalLinkLine, Toast } from "@halo-dev/components";
+import { Dialog, IconExternalLinkLine, Toast, VTag } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import ContextMenu, { type MenuItem } from "@imengyu/vue3-context-menu";
 import "@imengyu/vue3-context-menu/lib/vue3-context-menu.css";
@@ -203,6 +203,13 @@ function hasRssFailure(link: Link) {
   return !!link.status?.rss?.lastError;
 }
 
+function statusToneColor(tone: LinkVerificationTone): "success" | "warning" | "danger" | "neutral" {
+  if (tone === "success" || tone === "warning" || tone === "danger") {
+    return tone;
+  }
+  return "neutral";
+}
+
 function verificationTooltip(meta: ReturnType<typeof accessVerificationStatusMeta>, checkedAt?: string) {
   if (!checkedAt) {
     return `${meta.label}：${meta.description}`;
@@ -301,22 +308,23 @@ function invalidateLinkQueries() {
     </div>
 
     <div v-if="showStatusDock" class=":uno: link-badge__status-dock" aria-label="链接状态">
-      <span
+      <VTag
         v-for="item in statusItems"
         :key="item.key"
-        v-tooltip="{
-          content: item.tooltip,
-        }"
-        class=":uno: link-badge__status-pill"
-        :class="`:uno: link-badge__status-pill--${item.tone}`"
+        :color="statusToneColor(item.tone)"
+        variant="soft"
+        size="xs"
+        :title="item.tooltip"
         :aria-label="item.tooltip"
         role="img"
       >
-        <Rss2FillIcon v-if="item.key === 'rss'" class=":uno: link-badge__status-icon" />
-        <RiPulseLine v-else-if="item.key === 'access'" class=":uno: link-badge__status-icon" />
-        <RiLinkM v-else class=":uno: link-badge__status-icon" />
-        <span class=":uno: link-badge__status-label">{{ item.label }}</span>
-      </span>
+        <template #leftIcon>
+          <Rss2FillIcon v-if="item.key === 'rss'" />
+          <RiPulseLine v-else-if="item.key === 'access'" />
+          <RiLinkM v-else />
+        </template>
+        {{ item.label }}
+      </VTag>
       <a
         v-if="showExternalLink"
         :href="linkUrl"
@@ -457,49 +465,4 @@ function invalidateLinkQueries() {
   gap: 0.4375rem;
 }
 
-.link-badge__status-pill {
-  --status-color: rgb(107 114 128);
-  display: inline-flex;
-  min-width: 0;
-  height: 1.125rem;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1875rem;
-  overflow: hidden;
-  color: rgb(107 114 128);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.link-badge__status-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-  flex: none;
-  color: var(--status-color);
-  opacity: 0.82;
-}
-
-.link-badge__status-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.link-badge__status-pill--success {
-  --status-color: rgb(22 163 74);
-}
-
-.link-badge__status-pill--warning {
-  --status-color: rgb(202 138 4);
-}
-
-.link-badge__status-pill--danger {
-  --status-color: rgb(220 38 38);
-}
-
-.link-badge__status-pill--muted {
-  --status-color: rgb(148 163 184);
-}
 </style>

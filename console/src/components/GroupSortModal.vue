@@ -76,7 +76,7 @@ async function handleSave() {
     </div>
     <template #footer>
       <VSpace>
-        <VButton type="secondary" :loading="isSubmitting" @click="handleSave">保存</VButton>
+        <VButton :loading="isSubmitting" @click="handleSave">保存</VButton>
         <VButton @click="modal?.close()">关闭</VButton>
       </VSpace>
     </template>

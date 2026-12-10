@@ -45,15 +45,15 @@ describe("buildLinkApplicationCleanupParams", () => {
 
 describe("linkApplicationStatusMeta", () => {
   it("labels all lifecycle states", () => {
-    expect(linkApplicationStatusMeta("PENDING")).toEqual({ label: "待审核", tagType: "warning" });
-    expect(linkApplicationStatusMeta("APPROVING")).toEqual({ label: "审批中", tagType: "primary" });
-    expect(linkApplicationStatusMeta("APPROVED")).toEqual({ label: "已通过", tagType: "success" });
-    expect(linkApplicationStatusMeta("REJECTED")).toEqual({ label: "已拒绝", tagType: "danger" });
+    expect(linkApplicationStatusMeta("PENDING")).toEqual({ label: "待审核", tagColor: "warning" });
+    expect(linkApplicationStatusMeta("APPROVING")).toEqual({ label: "审批中", tagColor: "primary" });
+    expect(linkApplicationStatusMeta("APPROVED")).toEqual({ label: "已通过", tagColor: "success" });
+    expect(linkApplicationStatusMeta("REJECTED")).toEqual({ label: "已拒绝", tagColor: "danger" });
   });
 
   it("keeps unknown statuses readable", () => {
-    expect(linkApplicationStatusMeta("SOMETHING")).toEqual({ label: "SOMETHING", tagType: "default" });
-    expect(linkApplicationStatusMeta(undefined)).toEqual({ label: "未知", tagType: "default" });
+    expect(linkApplicationStatusMeta("SOMETHING")).toEqual({ label: "SOMETHING", tagColor: "neutral" });
+    expect(linkApplicationStatusMeta(undefined)).toEqual({ label: "未知", tagColor: "neutral" });
   });
 });
 

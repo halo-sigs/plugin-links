@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { LinkFeedItem } from "@/api/generated";
 import type { LinkFeedItems } from "@/composables/use-link-feed";
-import { VButton, VLoading } from "@halo-dev/components";
+import { VButton, VEmpty, VLoading } from "@halo-dev/components";
 import { useIntersectionObserver } from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import LinkFeedItemCard from "./LinkFeedItemCard.vue";
@@ -60,10 +60,7 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 <template>
   <VLoading v-if="isLoading && !items.length" />
 
-  <div v-else-if="!items.length" class=":uno: feed-empty">
-    <span class=":uno: feed-empty__mark"></span>
-    <span>{{ emptyText }}</span>
-  </div>
+  <VEmpty v-else-if="!items.length" class=":uno: feed-empty" size="sm" :show-image="false" :title="emptyText" />
 
   <div v-else class=":uno: feed-stream" :class="{ ':uno: feed-stream--compact': compact }">
     <LinkFeedItemCard
@@ -91,28 +88,12 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 
 <style scoped>
 .feed-empty {
-  display: flex;
   min-height: 13rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
   border: 1px dashed rgb(212 212 216);
   border-radius: 8px;
   background:
     linear-gradient(180deg, rgb(255 255 255), rgb(250 250 250)),
     repeating-linear-gradient(135deg, rgb(24 24 27 / 0.035) 0 1px, transparent 1px 12px);
-  color: rgb(113 113 122);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.feed-empty__mark {
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: none;
-  border-radius: 999px;
-  background: rgb(24 24 27);
-  box-shadow: 0 0 0 4px rgb(24 24 27 / 0.08);
 }
 
 .feed-stream {

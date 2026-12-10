@@ -111,11 +111,11 @@ function handleImport() {
 
     <div class=":uno: flex justify-start border-t border-gray-100 pt-4">
       <template v-if="step === 'paste'">
-        <VButton type="secondary" :loading="isParsing" @click="handleParse">解析</VButton>
+        <VButton :loading="isParsing" @click="handleParse">解析</VButton>
       </template>
       <template v-else>
         <VSpace>
-          <VButton type="secondary" :loading="props.isImporting" @click="handleImport">
+          <VButton :loading="props.isImporting" @click="handleImport">
             确认导入（{{ importableCount }}）
           </VButton>
           <VButton :disabled="props.isImporting" @click="backToPaste">返回</VButton>

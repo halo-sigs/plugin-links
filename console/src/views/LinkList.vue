@@ -16,6 +16,7 @@ import {
   IconRefreshLine,
   VAlert,
   VButton,
+  VEmpty,
   VLoading,
   VPageHeader,
   VSpace,
@@ -121,7 +122,7 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
       <RiLinksLine />
     </template>
     <template #actions>
-      <VButton @click="handleRouteToFront" size="sm" ghost>
+      <VButton @click="handleRouteToFront" size="sm" variant="ghost">
         <template #icon>
           <IconExternalLinkLine />
         </template>
@@ -133,7 +134,7 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
     <VAlert
       v-if="recognitionUnavailable"
       title="评论友链申请自动识别当前不可用"
-      type="warning"
+      color="warning"
       :closable="false"
       class=":uno: mb-4"
     >
@@ -145,7 +146,7 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
     <VAlert
       v-if="pendingCount > 0"
       :title="`有 ${pendingCount} 条待审核的友链申请`"
-      type="default"
+      color="neutral"
       :closable="false"
       class=":uno: mb-4"
     >
@@ -175,17 +176,11 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
       <div class=":uno: flex items-center gap-2">
         <FilterDropdown v-model="selectedStatusFilter" label="状态" :items="statusFilterOptions" />
 
-        <button
-          v-tooltip="'刷新'"
-          type="button"
-          class=":uno: group cursor-pointer rounded p-1 hover:bg-gray-200"
-          @click="refetch()"
-        >
-          <IconRefreshLine
-            :class="{ ':uno: animate-spin text-gray-900': isFetching }"
-            class=":uno: h-4 w-4 text-gray-600 group-hover:text-gray-900"
-          />
-        </button>
+        <VButton size="sm" variant="ghost" shape="circle" label="刷新" :loading="isFetching" @click="refetch()">
+          <template #icon>
+            <IconRefreshLine />
+          </template>
+        </VButton>
       </div>
     </div>
 
@@ -199,11 +194,8 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
       >
       </LinksCard>
     </div>
-    <div
-      v-else
-      class=":uno: border border-gray-200 rounded-lg border-dashed bg-white py-12 text-center text-sm text-gray-500"
-    >
-      暂无符合条件的链接
+    <div v-else class=":uno: border rounded-base border-dashed">
+      <VEmpty size="sm" :show-image="false" title="暂无符合条件的链接" />
     </div>
   </div>
 
