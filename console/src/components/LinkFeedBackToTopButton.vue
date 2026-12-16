@@ -108,78 +108,80 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.feed-back-to-top {
-  position: fixed;
-  right: calc(1rem + env(safe-area-inset-right));
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  z-index: 40;
-  display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ui-color-surface) 92%, transparent);
-  box-shadow: var(--ui-shadow-lg);
-  color: var(--ui-color-foreground-secondary);
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
-  backdrop-filter: blur(12px);
-}
-
-.feed-back-to-top:hover {
-  border-color: var(--ui-color-border-strong);
-  background: var(--ui-color-surface);
-  box-shadow: var(--ui-shadow-lg);
-  color: var(--ui-color-foreground);
-  transform: translateY(-1px);
-}
-
-.feed-back-to-top:active {
-  transform: translateY(0);
-}
-
-.feed-back-to-top:focus-visible {
-  outline: 3px solid var(--ui-color-ring);
-  outline-offset: 3px;
-}
-
-.feed-back-to-top__icon {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-.feed-back-to-top-enter-active,
-.feed-back-to-top-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-}
-
-.feed-back-to-top-enter-from,
-.feed-back-to-top-leave-to {
-  opacity: 0;
-  transform: translateY(0.5rem) scale(0.92);
-}
-
-@media (min-width: 1024px) {
+@layer halo-plugins.PluginLinks {
   .feed-back-to-top {
-    right: calc(1.5rem + env(safe-area-inset-right));
-    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    position: fixed;
+    right: calc(1rem + env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ui-color-surface) 92%, transparent);
+    box-shadow: var(--ui-shadow-lg);
+    color: var(--ui-color-foreground-secondary);
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+    backdrop-filter: blur(12px);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .feed-back-to-top,
+  .feed-back-to-top:hover {
+    border-color: var(--ui-color-border-strong);
+    background: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-lg);
+    color: var(--ui-color-foreground);
+    transform: translateY(-1px);
+  }
+
+  .feed-back-to-top:active {
+    transform: translateY(0);
+  }
+
+  .feed-back-to-top:focus-visible {
+    outline: 3px solid var(--ui-color-ring);
+    outline-offset: 3px;
+  }
+
+  .feed-back-to-top__icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
   .feed-back-to-top-enter-active,
   .feed-back-to-top-leave-active {
-    transition: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .feed-back-to-top-enter-from,
+  .feed-back-to-top-leave-to {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.92);
+  }
+
+  @media (min-width: 1024px) {
+    .feed-back-to-top {
+      right: calc(1.5rem + env(safe-area-inset-right));
+      bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feed-back-to-top,
+    .feed-back-to-top-enter-active,
+    .feed-back-to-top-leave-active {
+      transition: none;
+    }
   }
 }
 </style>

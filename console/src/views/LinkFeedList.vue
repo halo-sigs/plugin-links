@@ -599,143 +599,145 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 </template>
 
 <style scoped>
-.feed-workspace {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.feed-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.feed-brief {
-  display: flex;
-  min-width: 0;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 8px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
-      color-mix(in oklab, var(--ui-color-surface-subtle) 88%, transparent)
-    ),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
-      transparent 1px 12px
-    );
-  padding: 1rem;
-  box-shadow: var(--ui-shadow-xs);
-}
-
-.feed-brief__copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.feed-brief__heading {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.feed-brief__eyebrow {
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
-}
-
-.feed-brief__title {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--ui-color-foreground);
-  font-size: 1.125rem;
-  font-weight: 650;
-  line-height: 1.5rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.feed-brief__meta,
-.feed-refresh-status {
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-
-.feed-refresh-status {
-  flex: none;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ui-color-surface) 76%, transparent);
-  padding: 0.375rem 0.625rem;
-}
-
-.feed-selection-status {
-  align-self: center;
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  white-space: nowrap;
-}
-
-.feed-toolbar {
-  position: sticky;
-  top: 0.75rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--ui-color-surface) 90%, transparent);
-  padding: 0.5rem;
-  box-shadow: var(--ui-shadow-xs);
-  backdrop-filter: blur(14px);
-  flex-wrap: wrap;
-}
-
-.feed-toolbar__actions {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-@media (min-width: 1024px) {
+@layer halo-plugins.PluginLinks {
   .feed-workspace {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 767px) {
-  .feed-brief,
-  .feed-toolbar {
-    align-items: stretch;
+    display: flex;
+    min-width: 0;
     flex-direction: column;
+    gap: 1rem;
+  }
+
+  .feed-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .feed-brief {
+    display: flex;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 8px;
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
+        color-mix(in oklab, var(--ui-color-surface-subtle) 88%, transparent)
+      ),
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
+        transparent 1px 12px
+      );
+    padding: 1rem;
+    box-shadow: var(--ui-shadow-xs);
+  }
+
+  .feed-brief__copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .feed-brief__heading {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .feed-brief__eyebrow {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .feed-brief__title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-color-foreground);
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .feed-brief__meta,
+  .feed-refresh-status {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
   }
 
   .feed-refresh-status {
-    align-self: flex-start;
+    flex: none;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ui-color-surface) 76%, transparent);
+    padding: 0.375rem 0.625rem;
+  }
+
+  .feed-selection-status {
+    align-self: center;
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .feed-toolbar {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--ui-color-surface) 90%, transparent);
+    padding: 0.5rem;
+    box-shadow: var(--ui-shadow-xs);
+    backdrop-filter: blur(14px);
+    flex-wrap: wrap;
   }
 
   .feed-toolbar__actions {
-    justify-content: flex-start;
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .feed-workspace {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .feed-brief,
+    .feed-toolbar {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .feed-refresh-status {
+      align-self: flex-start;
+    }
+
+    .feed-toolbar__actions {
+      justify-content: flex-start;
+    }
   }
 }
 </style>

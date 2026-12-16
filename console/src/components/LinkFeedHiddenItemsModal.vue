@@ -138,31 +138,33 @@ async function handleReload() {
 </template>
 
 <style scoped>
-.hidden-feed {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.hidden-feed__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.hidden-feed__selection {
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-
-@media (max-width: 767px) {
-  .hidden-feed__toolbar {
-    align-items: stretch;
+@layer halo-plugins.PluginLinks {
+  .hidden-feed {
+    display: flex;
+    min-width: 0;
     flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .hidden-feed__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hidden-feed__selection {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  @media (max-width: 767px) {
+    .hidden-feed__toolbar {
+      align-items: stretch;
+      flex-direction: column;
+    }
   }
 }
 </style>

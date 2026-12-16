@@ -110,148 +110,150 @@ function itemCountText(count?: number) {
 </template>
 
 <style scoped>
-.subscription-panel {
-  min-width: 0;
-}
-
-.subscription-list {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.125rem;
-}
-
-.subscription-item {
-  display: flex;
-  min-width: 14rem;
-  flex: none;
-  align-items: center;
-  gap: 0.625rem;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: var(--ui-color-surface-subtle);
-  color: var(--ui-color-foreground-secondary);
-  padding: 0.625rem;
-  text-align: left;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.subscription-item:hover {
-  background: var(--ui-color-surface-muted);
-  color: var(--ui-color-foreground);
-  transform: translateY(-1px);
-}
-
-.subscription-item--active {
-  border-color: var(--ui-color-border-strong);
-  background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
-  color: var(--ui-color-foreground);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
-    var(--ui-shadow-xs);
-}
-
-.subscription-item--active:hover {
-  border-color: var(--ui-color-border-strong);
-  background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
-  color: var(--ui-color-foreground);
-  transform: none;
-}
-
-.subscription-avatar {
-  width: 1.875rem;
-  height: 1.875rem;
-  flex: none;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 7px;
-  background: var(--ui-color-surface);
-  object-fit: cover;
-}
-
-.subscription-avatar--all,
-.subscription-avatar--fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ui-color-foreground-secondary);
-}
-
-.subscription-avatar__icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-.subscription-item__content {
-  min-width: 0;
-  flex: 1;
-}
-
-.subscription-item__title,
-.subscription-item__subtitle {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.subscription-item__title {
-  color: inherit;
-  font-size: 0.875rem;
-  font-weight: 650;
-  line-height: 1.25rem;
-}
-
-.subscription-item__subtitle {
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
-.subscription-item--active .subscription-item__subtitle,
-.subscription-item--active .subscription-item__count {
-  color: var(--ui-color-foreground-secondary);
-}
-
-.subscription-item__count {
-  flex: none;
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
-}
-
-.subscription-item__count--muted {
-  color: var(--ui-color-foreground-subtle);
-}
-
-@media (min-width: 1024px) {
+@layer halo-plugins.PluginLinks {
   .subscription-panel {
-    position: sticky;
-    top: 1rem;
-    width: 18rem;
-    max-height: calc(100vh - 2rem);
-    flex: none;
-    align-self: flex-start;
-    overflow: hidden;
+    min-width: 0;
   }
 
   .subscription-list {
-    max-height: calc(100vh - 6.5rem);
-    flex-direction: column;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding-bottom: 0;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.125rem;
   }
 
   .subscription-item {
-    width: 100%;
+    display: flex;
+    min-width: 14rem;
+    flex: none;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--ui-color-surface-subtle);
+    color: var(--ui-color-foreground-secondary);
+    padding: 0.625rem;
+    text-align: left;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      color 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .subscription-item:hover {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-foreground);
+    transform: translateY(-1px);
+  }
+
+  .subscription-item--active {
+    border-color: var(--ui-color-border-strong);
+    background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+    color: var(--ui-color-foreground);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
+      var(--ui-shadow-xs);
+  }
+
+  .subscription-item--active:hover {
+    border-color: var(--ui-color-border-strong);
+    background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+    color: var(--ui-color-foreground);
+    transform: none;
+  }
+
+  .subscription-avatar {
+    width: 1.875rem;
+    height: 1.875rem;
+    flex: none;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 7px;
+    background: var(--ui-color-surface);
+    object-fit: cover;
+  }
+
+  .subscription-avatar--all,
+  .subscription-avatar--fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-color-foreground-secondary);
+  }
+
+  .subscription-avatar__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .subscription-item__content {
     min-width: 0;
+    flex: 1;
+  }
+
+  .subscription-item__title,
+  .subscription-item__subtitle {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .subscription-item__title {
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.25rem;
+  }
+
+  .subscription-item__subtitle {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .subscription-item--active .subscription-item__subtitle,
+  .subscription-item--active .subscription-item__count {
+    color: var(--ui-color-foreground-secondary);
+  }
+
+  .subscription-item__count {
+    flex: none;
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .subscription-item__count--muted {
+    color: var(--ui-color-foreground-subtle);
+  }
+
+  @media (min-width: 1024px) {
+    .subscription-panel {
+      position: sticky;
+      top: 1rem;
+      width: 18rem;
+      max-height: calc(100vh - 2rem);
+      flex: none;
+      align-self: flex-start;
+      overflow: hidden;
+    }
+
+    .subscription-list {
+      max-height: calc(100vh - 6.5rem);
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: 0;
+    }
+
+    .subscription-item {
+      width: 100%;
+      min-width: 0;
+    }
   }
 }
 </style>

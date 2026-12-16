@@ -215,12 +215,7 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
       />
 
       <section class=":uno: feed-status-modal__section">
-        <VDescription
-          :title="isAggregate ? '汇总' : '订阅信息'"
-          :columns="4"
-          size="sm"
-          bordered
-        >
+        <VDescription :title="isAggregate ? '汇总' : '订阅信息'" :columns="4" size="sm" bordered>
           <VDescriptionItem
             v-for="item in isAggregate ? aggregateDetails : selectedOverviewDetails"
             :key="item.label"
@@ -297,167 +292,169 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
 </template>
 
 <style scoped>
-.feed-status-modal {
-  --feed-status-line: var(--ui-color-border);
-  --feed-status-line-soft: var(--ui-color-border);
-  --feed-status-muted: var(--ui-color-foreground-muted);
-  --feed-status-text: var(--ui-color-foreground);
-  --feed-status-surface: var(--ui-color-surface-subtle);
+@layer halo-plugins.PluginLinks {
+  .feed-status-modal {
+    --feed-status-line: var(--ui-color-border);
+    --feed-status-line-soft: var(--ui-color-border);
+    --feed-status-muted: var(--ui-color-foreground-muted);
+    --feed-status-text: var(--ui-color-foreground);
+    --feed-status-surface: var(--ui-color-surface-subtle);
 
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-  color: var(--feed-status-text);
-}
-
-.feed-status-modal__description {
-  margin: 0;
-  color: var(--ui-color-foreground-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-
-.feed-status-modal__section {
-  min-width: 0;
-}
-
-.feed-status-modal__section-heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.feed-status-modal__section-title {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 0.375rem;
-  margin: 0;
-  color: var(--feed-status-text);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  line-height: 1.25rem;
-}
-
-.feed-status-modal__section-note {
-  color: var(--feed-status-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1rem;
-}
-
-.feed-status-modal__feed-grid dt {
-  color: var(--feed-status-muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
-.feed-status-modal__feed-grid dd {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  margin: 0;
-  color: var(--feed-status-text);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-
-.feed-status-modal__feeds {
-  overflow: hidden;
-  border: 1px solid var(--feed-status-line);
-  border-radius: 10px;
-  background: var(--ui-color-surface);
-}
-
-.feed-status-modal__feed {
-  min-width: 0;
-  border-top: 1px solid var(--feed-status-line-soft);
-  padding: 0.875rem;
-}
-
-.feed-status-modal__feed:first-child,
-.feed-status-modal__attention-row:first-child {
-  border-top: 0;
-}
-
-.feed-status-modal__feed-header {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.feed-status-modal__feed-url,
-.feed-status-modal__attention-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--feed-status-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-}
-
-.feed-status-modal__feed-grid {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--feed-status-line-soft);
-  border-radius: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0.75rem 0 0;
-  background: var(--feed-status-surface);
-}
-
-.feed-status-modal__feed-grid div {
-  min-width: 0;
-  border-left: 1px solid var(--feed-status-line-soft);
-  border-top: 1px solid var(--feed-status-line-soft);
-  padding: 0.5625rem 0.625rem;
-}
-
-.feed-status-modal__feed-grid div:nth-child(3n + 1) {
-  border-left: 0;
-}
-
-.feed-status-modal__feed-grid div:nth-child(-n + 3) {
-  border-top: 0;
-}
-
-.feed-status-modal__attention-row {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  border-top: 1px solid var(--feed-status-line-soft);
-  padding: 0.875rem;
-}
-
-.feed-status-modal__attention-copy {
-  min-width: 0;
-}
-
-@media (max-width: 767px) {
-  .feed-status-modal__feed-grid {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    color: var(--feed-status-text);
   }
 
-  .feed-status-modal__feed-grid div,
-  .feed-status-modal__feed-grid div:nth-child(3n + 1),
-  .feed-status-modal__feed-grid div:nth-child(-n + 3) {
-    border-left: 0;
+  .feed-status-modal__description {
+    margin: 0;
+    color: var(--ui-color-foreground-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .feed-status-modal__section {
+    min-width: 0;
+  }
+
+  .feed-status-modal__section-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .feed-status-modal__section-title {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin: 0;
+    color: var(--feed-status-text);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.25rem;
+  }
+
+  .feed-status-modal__section-note {
+    color: var(--feed-status-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .feed-status-modal__feed-grid dt {
+    color: var(--feed-status-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .feed-status-modal__feed-grid dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: var(--feed-status-text);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .feed-status-modal__feeds {
+    overflow: hidden;
+    border: 1px solid var(--feed-status-line);
+    border-radius: 10px;
+    background: var(--ui-color-surface);
+  }
+
+  .feed-status-modal__feed {
+    min-width: 0;
     border-top: 1px solid var(--feed-status-line-soft);
+    padding: 0.875rem;
   }
 
-  .feed-status-modal__feed-grid div:first-child {
+  .feed-status-modal__feed:first-child,
+  .feed-status-modal__attention-row:first-child {
     border-top: 0;
   }
 
-  .feed-status-modal__attention-row,
   .feed-status-modal__feed-header {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .feed-status-modal__feed-url,
+  .feed-status-modal__attention-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--feed-status-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  .feed-status-modal__feed-grid {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--feed-status-line-soft);
+    border-radius: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0.75rem 0 0;
+    background: var(--feed-status-surface);
+  }
+
+  .feed-status-modal__feed-grid div {
+    min-width: 0;
+    border-left: 1px solid var(--feed-status-line-soft);
+    border-top: 1px solid var(--feed-status-line-soft);
+    padding: 0.5625rem 0.625rem;
+  }
+
+  .feed-status-modal__feed-grid div:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  .feed-status-modal__feed-grid div:nth-child(-n + 3) {
+    border-top: 0;
+  }
+
+  .feed-status-modal__attention-row {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    border-top: 1px solid var(--feed-status-line-soft);
+    padding: 0.875rem;
+  }
+
+  .feed-status-modal__attention-copy {
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    .feed-status-modal__feed-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feed-status-modal__feed-grid div,
+    .feed-status-modal__feed-grid div:nth-child(3n + 1),
+    .feed-status-modal__feed-grid div:nth-child(-n + 3) {
+      border-left: 0;
+      border-top: 1px solid var(--feed-status-line-soft);
+    }
+
+    .feed-status-modal__feed-grid div:first-child {
+      border-top: 0;
+    }
+
+    .feed-status-modal__attention-row,
+    .feed-status-modal__feed-header {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 </style>

@@ -87,44 +87,46 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 </template>
 
 <style scoped>
-.feed-empty {
-  min-height: 13rem;
-  border: 1px dashed var(--ui-color-border-strong);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-subtle)),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
-      transparent 1px 12px
-    );
-}
+@layer halo-plugins.PluginLinks {
+  .feed-empty {
+    min-height: 13rem;
+    border: 1px dashed var(--ui-color-border-strong);
+    border-radius: 8px;
+    background:
+      linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-subtle)),
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
+        transparent 1px 12px
+      );
+  }
 
-.feed-stream {
-  overflow: hidden;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 8px;
-  background: var(--ui-color-surface);
-  box-shadow: var(--ui-shadow-xs);
-}
+  .feed-stream {
+    overflow: hidden;
+    border: 1px solid var(--ui-color-border);
+    border-radius: 8px;
+    background: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-xs);
+  }
 
-.feed-stream--compact {
-  border-radius: 8px;
-}
+  .feed-stream--compact {
+    border-radius: 8px;
+  }
 
-.feed-stream__footer {
-  min-height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-top: 1px solid var(--ui-color-border);
-  background: var(--ui-color-surface-subtle);
-  padding: 0.75rem;
-}
+  .feed-stream__footer {
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--ui-color-border);
+    background: var(--ui-color-surface-subtle);
+    padding: 0.75rem;
+  }
 
-.feed-stream__loading {
-  color: var(--ui-color-foreground-muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  .feed-stream__loading {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
 }
 </style>
