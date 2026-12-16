@@ -118,44 +118,39 @@ function open() {
           <VLoading class=":uno: text-foreground-subtle size-5" />
         </div>
 
-        <div
-          v-else-if="recentComments.length"
-          class=":uno: border border-border rounded-lg max-h-52 overflow-y-auto divide-border divide-y"
-        >
-          <div
-            v-for="comment in displayComments"
-            :key="comment.name"
-            class=":uno: px-3 py-2.5 cursor-pointer transition-colors"
-            :class="selectedCommentName === comment.name ? ':uno: bg-primary-soft' : ':uno: hover:bg-surface-hover-subtle'"
-            @click="selectComment(comment)"
-          >
-            <div class=":uno: flex gap-2 items-center justify-between">
-              <div class=":uno: flex gap-2 min-w-0 items-center">
-                <span
-                  class=":uno: rounded-full flex-none size-2 inline-block"
-                  :class="selectedCommentName === comment.name ? ':uno: bg-primary' : ':uno: bg-border-strong'"
-                ></span>
-                <span class=":uno: text-sm text-foreground font-medium truncate">
-                  {{ comment.ownerName || "匿名" }}
+        <VCard v-else-if="recentComments.length" flush shadow="never">
+          <div class=":uno: max-h-52 overflow-y-auto divide-border divide-y">
+            <div
+              v-for="comment in displayComments"
+              :key="comment.name"
+              class=":uno: px-3 py-2.5 cursor-pointer transition-colors"
+              :class="
+                selectedCommentName === comment.name ? ':uno: bg-primary-soft' : ':uno: hover:bg-surface-hover-subtle'
+              "
+              @click="selectComment(comment)"
+            >
+              <div class=":uno: flex gap-2 items-center justify-between">
+                <div class=":uno: flex gap-2 min-w-0 items-center">
+                  <span
+                    class=":uno: rounded-full flex-none size-2 inline-block"
+                    :class="selectedCommentName === comment.name ? ':uno: bg-primary' : ':uno: bg-border-strong'"
+                  ></span>
+                  <span class=":uno: text-sm text-foreground font-medium truncate">
+                    {{ comment.ownerName || "匿名" }}
+                  </span>
+                </div>
+                <span class=":uno: text-xs text-foreground-subtle flex-none">
+                  {{ utils.date.timeAgo(comment.creationTime) }}
                 </span>
               </div>
-              <span class=":uno: text-xs text-foreground-subtle flex-none">
-                {{ utils.date.timeAgo(comment.creationTime) }}
-              </span>
+              <p class=":uno: text-xs text-foreground-muted mt-1 pl-4 line-clamp-2">
+                {{ comment.plainContent }}
+              </p>
             </div>
-            <p class=":uno: text-xs text-foreground-muted mt-1 pl-4 line-clamp-2">
-              {{ comment.plainContent }}
-            </p>
           </div>
-        </div>
+        </VCard>
 
-        <VEmpty
-          v-else
-          size="sm"
-          :show-image="false"
-          title="暂无评论"
-          message="可手动在下方粘贴评论内容"
-        />
+        <VEmpty v-else size="sm" :show-image="false" title="暂无评论" message="可手动在下方粘贴评论内容" />
 
         <FormKit
           v-model="manualCommentText"
@@ -169,7 +164,7 @@ function open() {
         ></FormKit>
 
         <div class=":uno: flex justify-end">
-          <VButton size="sm" :loading="isExtracting" @click="handleAiExtract">
+          <VButton size="sm" color="primary" :loading="isExtracting" @click="handleAiExtract">
             <template #icon>
               <MdiRobot class=":uno: size-4" />
             </template>

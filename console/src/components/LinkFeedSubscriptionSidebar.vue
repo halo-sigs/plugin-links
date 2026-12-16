@@ -129,7 +129,7 @@ function itemCountText(count?: number) {
     align-items: center;
     gap: 0.625rem;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-md);
     background: var(--ui-color-surface-subtle);
     color: var(--ui-color-foreground-secondary);
     padding: 0.625rem;
@@ -150,16 +150,14 @@ function itemCountText(count?: number) {
 
   .subscription-item--active {
     border-color: var(--ui-color-border-strong);
-    background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+    background: var(--ui-color-surface-selected);
     color: var(--ui-color-foreground);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--ui-color-surface) 92%, transparent),
-      var(--ui-shadow-xs);
+    box-shadow: var(--ui-shadow-xs);
   }
 
   .subscription-item--active:hover {
     border-color: var(--ui-color-border-strong);
-    background: linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-muted));
+    background: var(--ui-color-surface-selected);
     color: var(--ui-color-foreground);
     transform: none;
   }
@@ -169,7 +167,7 @@ function itemCountText(count?: number) {
     height: 1.875rem;
     flex: none;
     border: 1px solid var(--ui-color-border);
-    border-radius: 7px;
+    border-radius: var(--ui-radius-sm);
     background: var(--ui-color-surface);
     object-fit: cover;
   }

@@ -45,7 +45,7 @@ async function onSubmit(data: GroupFormState) {
           <span class=":uno: text-base text-foreground font-medium"> 常规 </span>
         </div>
       </div>
-      <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
+      <div class="formkit-stack :uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
         <FormKit
           type="text"
           name="displayName"

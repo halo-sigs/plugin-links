@@ -33,6 +33,7 @@ import {
   Toast,
   VAlert,
   VButton,
+  VCard,
   VDescription,
   VDescriptionItem,
   VLoading,
@@ -347,18 +348,21 @@ function handleDelete() {
 <template>
   <VModal ref="modal" :title="modalTitle" :width="600" :mount-to-body="true" :centered="false" @close="emit('close')">
     <div class=":uno: space-y-4">
-      <div
-        class=":uno: px-3.5 py-2.5 border border-border rounded-lg bg-surface-subtle flex flex-wrap gap-x-4 gap-y-2 items-center"
-      >
-        <VTag :color="statusMeta.tagColor" size="sm">
-          {{ statusMeta.label }}
-        </VTag>
-        <LinkApplicationSourceBadge :application="application" />
-        <span v-if="application.spec.email" class=":uno: text-sm text-foreground-secondary inline-flex gap-1.5 items-center">
-          <MingcuteMailLine class=":uno: text-foreground-subtle size-3.5" />
-          {{ application.spec.email }}
-        </span>
-      </div>
+      <VCard variant="soft" flush>
+        <div class=":uno: px-3.5 py-2.5 flex flex-wrap gap-x-4 gap-y-2 items-center">
+          <VTag :color="statusMeta.tagColor" size="sm">
+            {{ statusMeta.label }}
+          </VTag>
+          <LinkApplicationSourceBadge :application="application" />
+          <span
+            v-if="application.spec.email"
+            class=":uno: text-sm text-foreground-secondary inline-flex gap-1.5 items-center"
+          >
+            <MingcuteMailLine class=":uno: text-foreground-subtle size-3.5" />
+            {{ application.spec.email }}
+          </span>
+        </div>
+      </VCard>
 
       <VAlert v-if="effectiveReviewMode === 'resume'" title="审批已保留" color="info" :closable="false">
         <template #description> 审批字段已冻结，无法修改、拒绝或删除。点击“继续审批”以完成创建正式链接。 </template>
@@ -474,6 +478,7 @@ function handleDelete() {
     <template #footer>
       <VSpace v-if="effectiveReviewMode === 'editable'">
         <VButton
+          color="primary"
           :loading="isApproving || isHandlingComment"
           :disabled="linkApprovalDisabled"
           @click="$formkit.submit('link-application-form')"
@@ -486,6 +491,7 @@ function handleDelete() {
       </VSpace>
       <VSpace v-else-if="effectiveReviewMode === 'resume'">
         <VButton
+          color="primary"
           :loading="isApproving || isHandlingComment"
           :disabled="linkApprovalDisabled"
           @click="handleResumeApproval"

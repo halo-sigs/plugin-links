@@ -70,31 +70,33 @@ function handleSubmit() {
       </VAlert>
     </div>
 
-    <FormKit
-      v-if="view.approvalOffered"
-      v-model="approve"
-      type="checkbox"
-      name="approveOriginComment"
-      label="同时通过来源评论"
-      :help="hasReply ? '回复后评论将自动通过' : undefined"
-      :disabled="controlsDisabled || hasReply"
-    />
+    <div v-if="view.approvalOffered || view.replyOffered" class="formkit-stack :uno: divide-y divide-border">
+      <FormKit
+        v-if="view.approvalOffered"
+        v-model="approve"
+        type="checkbox"
+        name="approveOriginComment"
+        label="同时通过来源评论"
+        :help="hasReply ? '回复后评论将自动通过' : undefined"
+        :disabled="controlsDisabled || hasReply"
+      />
 
-    <FormKit
-      v-if="view.replyOffered"
-      v-model="replyText"
-      type="textarea"
-      name="originCommentReply"
-      label="回复来源评论（可选）"
-      placeholder="回复后评论将自动通过"
-      auto-height
-      :disabled="controlsDisabled"
-    />
+      <FormKit
+        v-if="view.replyOffered"
+        v-model="replyText"
+        type="textarea"
+        name="originCommentReply"
+        label="回复来源评论（可选）"
+        placeholder="回复后评论将自动通过"
+        auto-height
+        :disabled="controlsDisabled"
+      />
+    </div>
 
-    <p v-if="view.controlsEnabled" class=":uno: text-xs text-foreground-muted">{{ summary }}</p>
+    <p v-if="view.controlsEnabled" class=":uno: text-xs text-foreground-muted mt-3">{{ summary }}</p>
 
     <div v-if="view.standalone" class=":uno: mt-3">
-      <VButton size="sm" :loading="processing" :disabled="submitDisabled" @click="handleSubmit">
+      <VButton size="sm" color="primary" :loading="processing" :disabled="submitDisabled" @click="handleSubmit">
         处理评论
       </VButton>
     </div>

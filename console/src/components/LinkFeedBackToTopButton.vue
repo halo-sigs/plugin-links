@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VButton } from "@halo-dev/components";
 import { onMounted, onUnmounted, shallowRef } from "vue";
 import ArrowUpFillIcon from "~icons/mingcute/arrow-up-fill?width=unset&height=unset";
 
@@ -94,16 +95,19 @@ onUnmounted(() => {
 
 <template>
   <Transition name="feed-back-to-top">
-    <button
+    <VButton
       v-if="isVisible"
-      type="button"
       class=":uno: feed-back-to-top"
-      aria-label="返回顶部"
-      title="返回顶部"
+      size="xl"
+      shape="circle"
+      variant="soft"
+      label="返回顶部"
       @click="scrollToTop"
     >
-      <ArrowUpFillIcon class=":uno: feed-back-to-top__icon" aria-hidden="true" />
-    </button>
+      <template #icon>
+        <ArrowUpFillIcon class=":uno: feed-back-to-top__icon" aria-hidden="true" />
+      </template>
+    </VButton>
   </Transition>
 </template>
 
@@ -114,41 +118,8 @@ onUnmounted(() => {
     right: calc(1rem + env(safe-area-inset-right));
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 40;
-    display: inline-flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--ui-color-border);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ui-color-surface) 92%, transparent);
     box-shadow: var(--ui-shadow-lg);
-    color: var(--ui-color-foreground-secondary);
-    cursor: pointer;
-    transition:
-      background-color 0.18s ease,
-      border-color 0.18s ease,
-      color 0.18s ease,
-      box-shadow 0.18s ease,
-      transform 0.18s ease;
     backdrop-filter: blur(12px);
-  }
-
-  .feed-back-to-top:hover {
-    border-color: var(--ui-color-border-strong);
-    background: var(--ui-color-surface);
-    box-shadow: var(--ui-shadow-lg);
-    color: var(--ui-color-foreground);
-    transform: translateY(-1px);
-  }
-
-  .feed-back-to-top:active {
-    transform: translateY(0);
-  }
-
-  .feed-back-to-top:focus-visible {
-    outline: 3px solid var(--ui-color-ring);
-    outline-offset: 3px;
   }
 
   .feed-back-to-top__icon {

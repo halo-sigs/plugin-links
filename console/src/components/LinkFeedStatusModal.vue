@@ -12,6 +12,7 @@ import { linkFeedUnreadCount } from "@/composables/use-link-feed-unread-summary"
 import {
   VAlert,
   VButton,
+  VCard,
   VDescription,
   VDescriptionItem,
   VEmpty,
@@ -244,7 +245,7 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
             <span class=":uno: feed-status-modal__section-note">{{ feedDetails.length }} 个源</span>
           </h3>
         </div>
-        <div class=":uno: feed-status-modal__feeds">
+        <VCard flush shadow="never">
           <article v-for="feed in feedDetails" :key="feed.url" class=":uno: feed-status-modal__feed">
             <div class=":uno: feed-status-modal__feed-header">
               <VStatusDot :state="toneState(feed.tone)" :label="feed.label" />
@@ -258,14 +259,14 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
               </div>
             </dl>
           </article>
-        </div>
+        </VCard>
       </section>
 
       <section v-else class=":uno: feed-status-modal__section">
         <div class=":uno: feed-status-modal__section-heading">
           <h3 class=":uno: feed-status-modal__section-title">需要关注</h3>
         </div>
-        <div v-if="subscriptionsNeedingAttention.length" class=":uno: feed-status-modal__feeds">
+        <VCard v-if="subscriptionsNeedingAttention.length" flush shadow="never">
           <article
             v-for="link in subscriptionsNeedingAttention"
             :key="link.name"
@@ -278,7 +279,7 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
             </div>
             <VTag :color="toneColor(link.tone)" size="sm" variant="soft">{{ link.label }}</VTag>
           </article>
-        </div>
+        </VCard>
         <VEmpty v-else size="sm" :show-image="false" title="所有订阅最近均成功获取" />
       </section>
     </div>
@@ -360,13 +361,6 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
     line-height: 1.25rem;
   }
 
-  .feed-status-modal__feeds {
-    overflow: hidden;
-    border: 1px solid var(--feed-status-line);
-    border-radius: 10px;
-    background: var(--ui-color-surface);
-  }
-
   .feed-status-modal__feed {
     min-width: 0;
     border-top: 1px solid var(--feed-status-line-soft);
@@ -400,7 +394,6 @@ function toneState(tone: LinkFeedStatusTone): StatusDotState {
     display: grid;
     overflow: hidden;
     border: 1px solid var(--feed-status-line-soft);
-    border-radius: 8px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0.75rem 0 0;
     background: var(--feed-status-surface);

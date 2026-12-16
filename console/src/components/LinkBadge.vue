@@ -540,7 +540,7 @@ function invalidateLinkQueries() {
     gap: 0.4375rem;
     overflow: hidden;
     border: 1px solid var(--ui-color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--ui-radius-md);
     background: var(--ui-color-surface-subtle);
     padding: 0.5625rem;
     transition:
@@ -579,7 +579,7 @@ function invalidateLinkQueries() {
     width: 1.875rem;
     height: 1.875rem;
     flex: none;
-    border-radius: 0.375rem;
+    border-radius: var(--ui-radius-sm);
     background: var(--ui-color-surface);
     object-fit: cover;
     box-shadow: var(--ui-shadow-xs);

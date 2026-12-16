@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { LinkFeedItem } from "@/api/generated";
 import type { LinkFeedItems } from "@/composables/use-link-feed";
-import { VButton, VEmpty, VLoading } from "@halo-dev/components";
+import { VButton, VCard, VEmpty, VLoading } from "@halo-dev/components";
 import { useIntersectionObserver } from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import LinkFeedItemCard from "./LinkFeedItemCard.vue";
@@ -60,9 +60,11 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 <template>
   <VLoading v-if="isLoading && !items.length" />
 
-  <VEmpty v-else-if="!items.length" class=":uno: feed-empty" size="sm" :show-image="false" :title="emptyText" />
+  <VCard v-else-if="!items.length">
+    <VEmpty size="sm" :show-image="false" :title="emptyText" />
+  </VCard>
 
-  <div v-else class=":uno: feed-stream" :class="{ ':uno: feed-stream--compact': compact }">
+  <VCard v-else flush>
     <LinkFeedItemCard
       v-for="item in items"
       :key="item.id"
@@ -83,36 +85,11 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
       <span v-if="isLoadingMore" class=":uno: feed-stream__loading" role="status">加载中...</span>
       <VButton v-else-if="hasNext && !isIntersectionObserverSupported" @click="feed.fetchNextPage()">加载更多</VButton>
     </div>
-  </div>
+  </VCard>
 </template>
 
 <style scoped>
 @layer halo-plugins.PluginLinks {
-  .feed-empty {
-    min-height: 13rem;
-    border: 1px dashed var(--ui-color-border-strong);
-    border-radius: 8px;
-    background:
-      linear-gradient(180deg, var(--ui-color-surface), var(--ui-color-surface-subtle)),
-      repeating-linear-gradient(
-        135deg,
-        color-mix(in oklab, var(--ui-color-foreground) 3.5%, transparent) 0 1px,
-        transparent 1px 12px
-      );
-  }
-
-  .feed-stream {
-    overflow: hidden;
-    border: 1px solid var(--ui-color-border);
-    border-radius: 8px;
-    background: var(--ui-color-surface);
-    box-shadow: var(--ui-shadow-xs);
-  }
-
-  .feed-stream--compact {
-    border-radius: 8px;
-  }
-
   .feed-stream__footer {
     min-height: 3rem;
     display: flex;

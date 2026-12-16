@@ -109,7 +109,13 @@ async function handleReload() {
             全选已加载
           </VButton>
           <VButton size="sm" variant="ghost" :disabled="!selectedCount" @click="clearSelection">取消选择</VButton>
-          <VButton size="sm" :disabled="!selectedCount" :loading="isUpdating" @click="handleBatchUnhide">
+          <VButton
+            size="sm"
+            color="primary"
+            :disabled="!selectedCount"
+            :loading="isUpdating"
+            @click="handleBatchUnhide"
+          >
             恢复所选{{ selectedCount ? ` (${selectedCount})` : "" }}
           </VButton>
         </VSpace>
