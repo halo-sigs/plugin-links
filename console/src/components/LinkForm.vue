@@ -255,7 +255,7 @@ function handleGroupCreated(group: LinkGroup) {
               <span class=":uno: text-base text-foreground font-medium"> AI 识别 </span>
             </div>
           </div>
-          <div class=":uno: mt-5 md:col-span-3 md:mt-0">
+          <div class=":uno: mt-5 md:col-span-3 md:mt-0!">
             <LinkAiExtract @extract="applyAiExtractedResult" />
           </div>
         </div>
@@ -271,7 +271,7 @@ function handleGroupCreated(group: LinkGroup) {
             <span class=":uno: text-base text-foreground font-medium"> 常规 </span>
           </div>
         </div>
-        <div class="formkit-stack :uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
+        <div class=":uno: formkit-stack mt-5 md:col-span-3 md:mt-0! divide-y divide-border">
           <FormKit type="url" name="url" v-model="data.url" validation="required" label="网站地址">
             <template #suffix>
               <button
@@ -331,7 +331,7 @@ function handleGroupCreated(group: LinkGroup) {
             <span class=":uno: text-base text-foreground font-medium"> 链接检测 </span>
           </div>
         </div>
-        <div class="formkit-stack :uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
+        <div class=":uno: formkit-stack mt-5 md:col-span-3 md:mt-0! divide-y divide-border">
           <FormKit
             type="url"
             name="backlinkScanUrl"
@@ -353,7 +353,7 @@ function handleGroupCreated(group: LinkGroup) {
             <span class=":uno: text-base text-foreground font-medium"> RSS 订阅 </span>
           </div>
         </div>
-        <div class="formkit-stack :uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
+        <div class=":uno: formkit-stack mt-5 md:col-span-3 md:mt-0! divide-y divide-border">
           <FormKit type="checkbox" name="rssEnabled" v-model="data.rss.enabled" label="启用 RSS 订阅"></FormKit>
           <FormKit
             v-if="data.rss.enabled"
@@ -390,7 +390,7 @@ function handleGroupCreated(group: LinkGroup) {
         <span class=":uno: text-base text-foreground font-medium"> 元数据 </span>
       </div>
     </div>
-    <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-border">
+    <div class=":uno: mt-5 md:col-span-3 md:mt-0! divide-y divide-border">
       <AnnotationsForm
         :key="name"
         ref="annotationsForm"

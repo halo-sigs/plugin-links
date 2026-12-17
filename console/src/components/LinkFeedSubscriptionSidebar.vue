@@ -2,7 +2,8 @@
 import type { Link, LinkFeedUnreadSummary } from "@/api/generated";
 import { linkTitle, rssFeedUrls } from "@/composables/link-feed-status";
 import { linkFeedUnreadCount } from "@/composables/use-link-feed-unread-summary";
-import { VCard, VEmpty, VLoading, VTag } from "@halo-dev/components";
+import { VCard, VEmpty, VLoading, VScrollArea, VTag } from "@halo-dev/components";
+import { useMediaQuery } from "@vueuse/core";
 import { computed } from "vue";
 import Rss2FillIcon from "~icons/mingcute/rss-2-fill";
 
@@ -20,6 +21,9 @@ const emit = defineEmits<{
 const totalUnreadCount = computed(() => {
   return props.unreadSummary?.totalUnreadCount || 0;
 });
+
+const isDesktop = useMediaQuery("(min-width: 1024px)");
+const scrollOrientation = computed<"vertical" | "horizontal">(() => (isDesktop.value ? "vertical" : "horizontal"));
 
 function unreadCount(link: Link) {
   return linkFeedUnreadCount(props.unreadSummary, link.metadata.name);
@@ -49,63 +53,65 @@ function itemCountText(count?: number) {
 
     <VLoading v-if="loading && !links.length" />
 
-    <div v-else class=":uno: subscription-list">
-      <button
-        type="button"
-        class=":uno: subscription-item"
-        :class="{
-          ':uno: subscription-item--active': !selectedLinkName,
-        }"
-        :aria-pressed="!selectedLinkName"
-        @click="emit('selectLink', '')"
-      >
-        <span class=":uno: subscription-avatar subscription-avatar--all">
-          <Rss2FillIcon class=":uno: subscription-avatar__icon" />
-        </span>
-        <span class=":uno: subscription-item__content">
-          <span class=":uno: subscription-item__title">全部动态</span>
-          <span class=":uno: subscription-item__subtitle">所有订阅源</span>
-        </span>
-        <span
-          class=":uno: subscription-item__count"
-          :class="{ ':uno: subscription-item__count--muted': !totalUnreadCount }"
+    <VScrollArea v-else :key="scrollOrientation" :orientation="scrollOrientation" class=":uno: subscription-scroll">
+      <div class=":uno: subscription-list">
+        <button
+          type="button"
+          class=":uno: subscription-item"
+          :class="{
+            ':uno: subscription-item--active': !selectedLinkName,
+          }"
+          :aria-pressed="!selectedLinkName"
+          @click="emit('selectLink', '')"
         >
-          {{ itemCountText(totalUnreadCount) }}
-        </span>
-      </button>
+          <span class=":uno: subscription-avatar subscription-avatar--all">
+            <Rss2FillIcon class=":uno: subscription-avatar__icon" />
+          </span>
+          <span class=":uno: subscription-item__content">
+            <span class=":uno: subscription-item__title">全部动态</span>
+            <span class=":uno: subscription-item__subtitle">所有订阅源</span>
+          </span>
+          <span
+            class=":uno: subscription-item__count"
+            :class="{ ':uno: subscription-item__count--muted': !totalUnreadCount }"
+          >
+            {{ itemCountText(totalUnreadCount) }}
+          </span>
+        </button>
 
-      <button
-        v-for="link in links"
-        :key="link.metadata.name"
-        type="button"
-        class=":uno: subscription-item"
-        :class="{
-          ':uno: subscription-item--active': selectedLinkName === link.metadata.name,
-        }"
-        :aria-pressed="selectedLinkName === link.metadata.name"
-        @click="emit('selectLink', link.metadata.name)"
-      >
-        <img v-if="link.spec?.logo" :src="link.spec.logo" class=":uno: subscription-avatar" alt="" />
-        <span v-else class=":uno: subscription-avatar subscription-avatar--fallback">
-          <Rss2FillIcon class=":uno: subscription-avatar__icon" />
-        </span>
-        <span class=":uno: subscription-item__content">
-          <span class=":uno: subscription-item__title">{{ linkTitle(link) }}</span>
-          <span class=":uno: subscription-item__subtitle">{{ linkSubtitle(link) }}</span>
-        </span>
-        <span v-if="unreadCount(link)" class=":uno: subscription-item__count">
-          {{ itemCountText(unreadCount(link)) }}
-        </span>
-      </button>
+        <button
+          v-for="link in links"
+          :key="link.metadata.name"
+          type="button"
+          class=":uno: subscription-item"
+          :class="{
+            ':uno: subscription-item--active': selectedLinkName === link.metadata.name,
+          }"
+          :aria-pressed="selectedLinkName === link.metadata.name"
+          @click="emit('selectLink', link.metadata.name)"
+        >
+          <img v-if="link.spec?.logo" :src="link.spec.logo" class=":uno: subscription-avatar" alt="" />
+          <span v-else class=":uno: subscription-avatar subscription-avatar--fallback">
+            <Rss2FillIcon class=":uno: subscription-avatar__icon" />
+          </span>
+          <span class=":uno: subscription-item__content">
+            <span class=":uno: subscription-item__title">{{ linkTitle(link) }}</span>
+            <span class=":uno: subscription-item__subtitle">{{ linkSubtitle(link) }}</span>
+          </span>
+          <span v-if="unreadCount(link)" class=":uno: subscription-item__count">
+            {{ itemCountText(unreadCount(link)) }}
+          </span>
+        </button>
 
-      <VEmpty
-        v-if="!links.length"
-        size="sm"
-        :show-image="false"
-        title="暂无订阅链接"
-        message="在链接中启用 RSS 订阅后会显示在这里"
-      />
-    </div>
+        <VEmpty
+          v-if="!links.length"
+          size="sm"
+          :show-image="false"
+          title="暂无订阅链接"
+          message="在链接中启用 RSS 订阅后会显示在这里"
+        />
+      </div>
+    </VScrollArea>
   </VCard>
 </template>
 
@@ -115,11 +121,13 @@ function itemCountText(count?: number) {
     min-width: 0;
   }
 
+  .subscription-scroll {
+    min-width: 0;
+  }
+
   .subscription-list {
     display: flex;
     gap: 0.5rem;
-    overflow-x: auto;
-    padding-bottom: 0.125rem;
   }
 
   .subscription-item {
@@ -240,12 +248,12 @@ function itemCountText(count?: number) {
       overflow: hidden;
     }
 
-    .subscription-list {
+    .subscription-scroll :deep(.v-scroll-area__viewport) {
       max-height: calc(100vh - 6.5rem);
+    }
+
+    .subscription-list {
       flex-direction: column;
-      overflow-x: hidden;
-      overflow-y: auto;
-      padding-bottom: 0;
     }
 
     .subscription-item {

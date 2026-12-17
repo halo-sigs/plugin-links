@@ -109,7 +109,7 @@ function handleImport() {
       </div>
     </div>
 
-    <div class=":uno: flex justify-start border-t border-border pt-4">
+    <div class=":uno: flex justify-start pt-4">
       <template v-if="step === 'paste'">
         <VButton color="primary" :loading="isParsing" @click="handleParse">解析</VButton>
       </template>

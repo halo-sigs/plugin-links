@@ -84,6 +84,7 @@ vi.mock("@vueuse/core", () => ({
     isSupported: shallowRef(false),
     stop: () => {},
   }),
+  useMediaQuery: () => shallowRef(true),
 }));
 
 describe("LinkFeedList hidden workflows", () => {
