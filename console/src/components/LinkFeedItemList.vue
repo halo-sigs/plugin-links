@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { LinkFeedItem } from "@/api/generated";
 import type { LinkFeedItems } from "@/composables/use-link-feed";
-import { VButton, VEmpty, VLoading } from "@halo-dev/components";
+import { VButton, VCard, VEmpty, VLoading } from "@halo-dev/components";
 import { useIntersectionObserver } from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import LinkFeedItemCard from "./LinkFeedItemCard.vue";
@@ -60,9 +60,11 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
 <template>
   <VLoading v-if="isLoading && !items.length" />
 
-  <VEmpty v-else-if="!items.length" class=":uno: feed-empty" size="sm" :show-image="false" :title="emptyText" />
+  <VCard v-else-if="!items.length">
+    <VEmpty size="sm" :show-image="false" :title="emptyText" />
+  </VCard>
 
-  <div v-else class=":uno: feed-stream" :class="{ ':uno: feed-stream--compact': compact }">
+  <VCard v-else flush>
     <LinkFeedItemCard
       v-for="item in items"
       :key="item.id"
@@ -83,44 +85,25 @@ watch([isLoadMoreTriggerVisible, hasNext, isLoading, isLoadingMore], () => {
       <span v-if="isLoadingMore" class=":uno: feed-stream__loading" role="status">加载中...</span>
       <VButton v-else-if="hasNext && !isIntersectionObserverSupported" @click="feed.fetchNextPage()">加载更多</VButton>
     </div>
-  </div>
+  </VCard>
 </template>
 
 <style scoped>
-.feed-empty {
-  min-height: 13rem;
-  border: 1px dashed rgb(212 212 216);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255), rgb(250 250 250)),
-    repeating-linear-gradient(135deg, rgb(24 24 27 / 0.035) 0 1px, transparent 1px 12px);
-}
+@layer halo-plugins.PluginLinks {
+  .feed-stream__footer {
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--ui-color-border);
+    background: var(--ui-color-surface-subtle);
+    padding: 0.75rem;
+  }
 
-.feed-stream {
-  overflow: hidden;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  background: rgb(255 255 255);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-}
-
-.feed-stream--compact {
-  border-radius: 8px;
-}
-
-.feed-stream__footer {
-  min-height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-top: 1px solid rgb(244 244 245);
-  background: rgb(250 250 250);
-  padding: 0.75rem;
-}
-
-.feed-stream__loading {
-  color: rgb(113 113 122);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  .feed-stream__loading {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
 }
 </style>

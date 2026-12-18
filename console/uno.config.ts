@@ -122,6 +122,9 @@ function resolveThemeVariables(value: string) {
 export default defineConfig({
   presets: [presetWind4(wind4Options), haloPreset],
   theme: {
+    shadow: {
+      DEFAULT: "var(--ui-shadow-xs)",
+    },
     animation: {
       keyframes: {
         [`${PLUGIN_ID}-flash`]: "{from,50%,to{opacity:1}25%,75%{opacity:0}}",

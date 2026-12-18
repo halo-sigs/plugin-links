@@ -17,12 +17,14 @@ import {
   IconExternalLinkLine,
   Toast,
   VButton,
+  VCard,
   VDropdownDivider,
   VDropdownItem,
   VEmpty,
   VEntity,
   VEntityContainer,
   VEntityField,
+  VFilterDropdown,
   VLoading,
   VModal,
   VPagination,
@@ -145,8 +147,13 @@ function handleCleanup() {
   <VModal ref="modal" title="友链申请" :width="900" :mount-to-body="true" :centered="false" @close="emit('close')">
     <div>
       <div class=":uno: mb-3 flex flex-wrap gap-2 items-center">
-        <FilterDropdown v-model="statusFilter" label="状态" :items="statusFilterOptions" />
-        <FilterDropdown v-model="originTypeFilter" label="来源" :items="originTypeFilterOptions" />
+        <VFilterDropdown v-model="statusFilter" label="状态" :options="statusFilterOptions" :deselectable="false" />
+        <VFilterDropdown
+          v-model="originTypeFilter"
+          label="来源"
+          :options="originTypeFilterOptions"
+          :deselectable="false"
+        />
         <div class=":uno: ml-auto">
           <VButton
             size="sm"
@@ -165,7 +172,7 @@ function handleCleanup() {
 
       <VEmpty v-else-if="!applications.length" title="暂无符合条件的申请" />
 
-      <div v-else class=":uno: border rounded-base overflow-hidden">
+      <VCard v-else flush shadow="never">
         <VEntityContainer>
           <VEntity v-for="app in applications" :key="app.metadata.name">
             <template #start>
@@ -179,7 +186,7 @@ function handleCleanup() {
                   <a
                     :href="app.spec.url"
                     target="_blank"
-                    class=":uno: text-gray-600 opacity-0 transition-all hover:text-gray-900 group-hover:opacity-100"
+                    class=":uno: text-foreground-secondary opacity-0 transition-all hover:text-foreground group-hover:opacity-100"
                     @click.stop
                   >
                     <IconExternalLinkLine class=":uno: h-3.5 w-3.5" />
@@ -221,7 +228,7 @@ function handleCleanup() {
             </template>
           </VEntity>
         </VEntityContainer>
-      </div>
+      </VCard>
 
       <div v-if="total" class=":uno: mt-4 flex justify-end">
         <VPagination v-model:page="page" v-model:size="size" :total="total" :size-options="[10, 20, 50, 100]" />

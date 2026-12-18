@@ -14,7 +14,18 @@ import { useLinkFeedMarkAllRead, type LinkFeedMarkAllReadSummary } from "@/compo
 import { useLinkFeedRefresh, type LinkFeedRefreshSummary } from "@/composables/use-link-feed-refresh";
 import { linkFeedUnreadCount, useLinkFeedUnreadSummary } from "@/composables/use-link-feed-unread-summary";
 import { useRssLinksFetch } from "@/composables/use-link-fetch";
-import { Dialog, IconArrowLeft, IconRefreshLine, Toast, VButton, VPageHeader, VSpace } from "@halo-dev/components";
+import {
+  Dialog,
+  IconArrowLeft,
+  IconRefreshLine,
+  Toast,
+  VButton,
+  VCard,
+  VPageHeader,
+  VPageShell,
+  VSpace,
+  VTag,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { computed, defineAsyncComponent, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -414,41 +425,43 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 </script>
 
 <template>
-  <VPageHeader title="链接订阅">
-    <template #icon>
-      <Rss2FillIcon />
+  <VPageShell>
+    <template #header>
+      <VPageHeader title="链接订阅">
+        <template #icon>
+          <Rss2FillIcon />
+        </template>
+        <template #actions>
+          <VSpace wrap>
+            <VButton size="sm" @click="openReadLaterModal">
+              <template #icon>
+                <CalendarTimeAddLineIcon />
+              </template>
+              稍后阅读{{ readLaterCount !== undefined ? ` (${readLaterCount})` : "" }}
+            </VButton>
+            <VButton size="sm" @click="openFavoriteModal">
+              <template #icon>
+                <StarLineIcon />
+              </template>
+              收藏{{ favoriteCount !== undefined ? ` (${favoriteCount})` : "" }}
+            </VButton>
+            <VButton size="sm" @click="openHiddenModal">
+              <template #icon>
+                <EyeCloseLineIcon />
+              </template>
+              已隐藏{{ hiddenCount !== undefined ? ` (${hiddenCount})` : "" }}
+            </VButton>
+            <VButton size="sm" @click="router.push({ name: 'Links' })">
+              <template #icon>
+                <IconArrowLeft />
+              </template>
+              返回链接
+            </VButton>
+          </VSpace>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VSpace>
-        <VButton size="sm" @click="openReadLaterModal">
-          <template #icon>
-            <CalendarTimeAddLineIcon />
-          </template>
-          稍后阅读{{ readLaterCount !== undefined ? ` (${readLaterCount})` : "" }}
-        </VButton>
-        <VButton size="sm" @click="openFavoriteModal">
-          <template #icon>
-            <StarLineIcon />
-          </template>
-          收藏{{ favoriteCount !== undefined ? ` (${favoriteCount})` : "" }}
-        </VButton>
-        <VButton size="sm" @click="openHiddenModal">
-          <template #icon>
-            <EyeCloseLineIcon />
-          </template>
-          已隐藏{{ hiddenCount !== undefined ? ` (${hiddenCount})` : "" }}
-        </VButton>
-        <VButton size="sm" @click="router.push({ name: 'Links' })">
-          <template #icon>
-            <IconArrowLeft />
-          </template>
-          返回链接
-        </VButton>
-      </VSpace>
-    </template>
-  </VPageHeader>
 
-  <div class=":uno: p-4">
     <div class=":uno: feed-workspace">
       <LinkFeedSubscriptionSidebar
         :links="allLinks"
@@ -459,92 +472,108 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
       />
 
       <div class=":uno: feed-main">
-        <div class=":uno: feed-brief">
-          <div class=":uno: feed-brief__copy">
-            <span class=":uno: feed-brief__eyebrow">RSS 动态</span>
-            <div class=":uno: feed-brief__heading">
-              <strong class=":uno: feed-brief__title">{{ selectedSourceTitle }}</strong>
-              <LinkFeedStatusBadge
-                :tone="selectedSourceStatus.tone"
-                :label="selectedSourceStatus.label"
-                :description="selectedSourceStatus.description"
-                @open="openStatusModal"
-              />
+        <VCard flush class=":uno: feed-brief">
+          <div class=":uno: feed-brief__inner">
+            <div class=":uno: feed-brief__copy">
+              <span class=":uno: feed-brief__eyebrow">RSS 动态</span>
+              <div class=":uno: feed-brief__heading">
+                <strong class=":uno: feed-brief__title">{{ selectedSourceTitle }}</strong>
+                <LinkFeedStatusBadge
+                  :tone="selectedSourceStatus.tone"
+                  :label="selectedSourceStatus.label"
+                  :description="selectedSourceStatus.description"
+                  @open="openStatusModal"
+                />
+              </div>
+              <span class=":uno: feed-brief__meta">{{ selectedSourceMeta }}</span>
             </div>
-            <span class=":uno: feed-brief__meta">{{ selectedSourceMeta }}</span>
+            <VTag
+              v-if="refreshProgressText"
+              color="neutral"
+              variant="soft"
+              size="sm"
+              class=":uno: feed-refresh-status"
+              role="status"
+            >
+              {{ refreshProgressText }}
+            </VTag>
           </div>
-          <span v-if="refreshProgressText" class=":uno: feed-refresh-status" role="status">
-            {{ refreshProgressText }}
-          </span>
-        </div>
+        </VCard>
 
-        <div class=":uno: feed-toolbar">
-          <LinkFeedReadStatusTabs :selected-status="selectedReadStatus" @select="selectReadStatus" />
-          <div class=":uno: feed-toolbar__actions">
-            <VSpace v-if="selectionMode && canManageHiddenState" class=":uno: flex-wrap">
-              <span class=":uno: feed-selection-status" role="status">已选 {{ selectedCount }} 篇</span>
-              <VButton
-                size="sm"
-                variant="ghost"
-                :disabled="!mainItems.length || allLoadedSelected"
-                @click="selectAllLoaded"
-              >
-                全选已加载
-              </VButton>
-              <VButton size="sm" variant="ghost" @click="exitSelectionMode">取消</VButton>
-              <VButton size="sm" :disabled="!selectedCount" :loading="isUpdatingHiddenState" @click="handleBatchHide">
-                隐藏所选{{ selectedCount ? ` (${selectedCount})` : "" }}
-              </VButton>
-            </VSpace>
-            <VSpace v-else class=":uno: flex-wrap">
-              <VButton
-                size="sm"
-                :disabled="!selectedLink || isRemoteRefreshing"
-                :loading="isRefreshingCurrentSubscription"
-                @click="handleRefreshCurrentSubscription"
-              >
+        <VCard flush class=":uno: feed-toolbar">
+          <div class=":uno: feed-toolbar__inner">
+            <LinkFeedReadStatusTabs :selected-status="selectedReadStatus" @select="selectReadStatus" />
+            <div class=":uno: feed-toolbar__actions">
+              <VSpace v-if="selectionMode && canManageHiddenState" wrap>
+                <span class=":uno: feed-selection-status" role="status">已选 {{ selectedCount }} 篇</span>
+                <VButton
+                  size="sm"
+                  variant="ghost"
+                  :disabled="!mainItems.length || allLoadedSelected"
+                  @click="selectAllLoaded"
+                >
+                  全选已加载
+                </VButton>
+                <VButton size="sm" variant="ghost" @click="exitSelectionMode">取消</VButton>
+                <VButton size="sm" :disabled="!selectedCount" :loading="isUpdatingHiddenState" @click="handleBatchHide">
+                  隐藏所选{{ selectedCount ? ` (${selectedCount})` : "" }}
+                </VButton>
+              </VSpace>
+              <VSpace v-else wrap>
+                <VButton
+                  size="sm"
+                  :disabled="!selectedLink || isRemoteRefreshing"
+                  :loading="isRefreshingCurrentSubscription"
+                  @click="handleRefreshCurrentSubscription"
+                >
+                  <template #icon>
+                    <IconRefreshLine />
+                  </template>
+                  {{ currentRefreshButtonText }}
+                </VButton>
+                <VButton
+                  size="sm"
+                  :disabled="!allLinks.length || isRemoteRefreshing"
+                  :loading="isRefreshingAllSubscriptions"
+                  @click="handleRefreshAllSubscriptions"
+                >
+                  <template #icon>
+                    <IconRefreshLine />
+                  </template>
+                  {{ allRefreshButtonText }}
+                </VButton>
+                <VButton
+                  size="sm"
+                  :disabled="!allLinks.length || isMarkingAllRead"
+                  :loading="isMarkingAllRead"
+                  @click="handleMarkAllRead"
+                >
+                  <template #icon>
+                    <MailOpenLineIcon />
+                  </template>
+                  全部标为已读
+                </VButton>
+                <VButton
+                  v-if="canManageHiddenState"
+                  size="sm"
+                  :disabled="!mainItems.length"
+                  @click="enterSelectionMode"
+                >
+                  <template #icon>
+                    <MultiselectLineIcon />
+                  </template>
+                  批量选择
+                </VButton>
+              </VSpace>
+              <VButton size="sm" variant="ghost" :loading="isFetching" @click="reloadMainFeed()">
                 <template #icon>
                   <IconRefreshLine />
                 </template>
-                {{ currentRefreshButtonText }}
+                刷新列表
               </VButton>
-              <VButton
-                size="sm"
-                :disabled="!allLinks.length || isRemoteRefreshing"
-                :loading="isRefreshingAllSubscriptions"
-                @click="handleRefreshAllSubscriptions"
-              >
-                <template #icon>
-                  <IconRefreshLine />
-                </template>
-                {{ allRefreshButtonText }}
-              </VButton>
-              <VButton
-                size="sm"
-                :disabled="!allLinks.length || isMarkingAllRead"
-                :loading="isMarkingAllRead"
-                @click="handleMarkAllRead"
-              >
-                <template #icon>
-                  <MailOpenLineIcon />
-                </template>
-                全部标为已读
-              </VButton>
-              <VButton v-if="canManageHiddenState" size="sm" :disabled="!mainItems.length" @click="enterSelectionMode">
-                <template #icon>
-                  <MultiselectLineIcon />
-                </template>
-                批量选择
-              </VButton>
-            </VSpace>
-            <VButton size="sm" variant="ghost" :loading="isFetching" @click="reloadMainFeed()">
-              <template #icon>
-                <IconRefreshLine />
-              </template>
-              刷新列表
-            </VButton>
+            </div>
           </div>
-        </div>
+        </VCard>
 
         <LinkFeedItemList
           :feed="mainFeed"
@@ -558,7 +587,7 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
         />
       </div>
     </div>
-  </div>
+  </VPageShell>
 
   <LinkFeedBackToTopButton />
 
@@ -599,135 +628,126 @@ function refreshSummaryText(summary: LinkFeedRefreshSummary) {
 </template>
 
 <style scoped>
-.feed-workspace {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.feed-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.feed-brief {
-  display: flex;
-  min-width: 0;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(250 250 250 / 0.88)),
-    repeating-linear-gradient(135deg, rgb(24 24 27 / 0.035) 0 1px, transparent 1px 12px);
-  padding: 1rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-}
-
-.feed-brief__copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.feed-brief__heading {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.feed-brief__eyebrow {
-  color: rgb(113 113 122);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
-}
-
-.feed-brief__title {
-  min-width: 0;
-  overflow: hidden;
-  color: rgb(24 24 27);
-  font-size: 1.125rem;
-  font-weight: 650;
-  line-height: 1.5rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.feed-brief__meta,
-.feed-refresh-status {
-  color: rgb(113 113 122);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-
-.feed-refresh-status {
-  flex: none;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.76);
-  padding: 0.375rem 0.625rem;
-}
-
-.feed-selection-status {
-  align-self: center;
-  color: rgb(113 113 122);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  white-space: nowrap;
-}
-
-.feed-toolbar {
-  position: sticky;
-  top: 0.75rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.9);
-  padding: 0.5rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-  backdrop-filter: blur(14px);
-  flex-wrap: wrap;
-}
-
-.feed-toolbar__actions {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-@media (min-width: 1024px) {
+@layer halo-plugins.PluginLinks {
   .feed-workspace {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 767px) {
-  .feed-brief,
-  .feed-toolbar {
-    align-items: stretch;
+    display: flex;
+    min-width: 0;
     flex-direction: column;
+    gap: 1rem;
+  }
+
+  .feed-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .feed-brief__inner {
+    display: flex;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .feed-brief__copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .feed-brief__heading {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .feed-brief__eyebrow {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .feed-brief__title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-color-foreground);
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .feed-brief__meta {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
   }
 
   .feed-refresh-status {
-    align-self: flex-start;
+    flex: none;
+  }
+
+  .feed-selection-status {
+    align-self: center;
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .feed-toolbar {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+  }
+
+  .feed-toolbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    flex-wrap: wrap;
   }
 
   .feed-toolbar__actions {
-    justify-content: flex-start;
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .feed-workspace {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .feed-brief__inner,
+    .feed-toolbar__inner {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .feed-refresh-status {
+      align-self: flex-start;
+    }
+
+    .feed-toolbar__actions {
+      justify-content: flex-start;
+    }
   }
 }
 </style>

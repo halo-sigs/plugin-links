@@ -213,7 +213,7 @@ function handleDelete() {
       <div class=":uno: flex items-center justify-between">
         <VSpace>
           <!-- @vue-ignore -->
-          <VButton :loading="isPending" @click="$formkit.submit('link-form')"> 保存 </VButton>
+          <VButton color="primary" :loading="isPending" @click="$formkit.submit('link-form')"> 保存 </VButton>
           <VButton @click="modal?.close()">取消</VButton>
         </VSpace>
         <VButton color="danger" variant="ghost" @click="handleDelete">删除</VButton>

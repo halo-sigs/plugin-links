@@ -16,9 +16,12 @@ import {
   IconRefreshLine,
   VAlert,
   VButton,
+  VCard,
   VEmpty,
+  VFilterDropdown,
   VLoading,
   VPageHeader,
+  VPageShell,
   VSpace,
 } from "@halo-dev/components";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
@@ -117,87 +120,90 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
 }
 </script>
 <template>
-  <VPageHeader title="链接">
-    <template #icon>
-      <RiLinksLine />
-    </template>
-    <template #actions>
-      <VButton @click="handleRouteToFront" size="sm" variant="ghost">
+  <VPageShell>
+    <template #header>
+      <VPageHeader title="链接">
         <template #icon>
-          <IconExternalLinkLine />
+          <RiLinksLine />
         </template>
-        跳转到前台
-      </VButton>
+        <template #actions>
+          <VButton @click="handleRouteToFront" size="sm" variant="ghost">
+            <template #icon>
+              <IconExternalLinkLine />
+            </template>
+            跳转到前台
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class=":uno: p-4">
-    <VAlert
-      v-if="recognitionUnavailable"
-      title="评论友链申请自动识别当前不可用"
-      color="warning"
-      :closable="false"
-      class=":uno: mb-4"
-    >
-      <template #description>
-        自动识别已配置，但 AI Foundation 或所选模型当前不可用。新的评论不会补偿处理，其他链接管理功能不受影响。
-      </template>
-    </VAlert>
 
-    <VAlert
-      v-if="pendingCount > 0"
-      :title="`有 ${pendingCount} 条待审核的友链申请`"
-      color="neutral"
-      :closable="false"
-      class=":uno: mb-4"
-    >
-      <template #description>
-        <button @click="openLinkApplicationList('PENDING')" class=":uno: cursor-pointer hover:underline">
-          查看并处理申请
-        </button>
-      </template>
-    </VAlert>
+    <div class=":uno: flex flex-col gap-4">
+      <VAlert v-if="recognitionUnavailable" title="评论友链申请自动识别当前不可用" color="warning" :closable="false">
+        <template #description>
+          自动识别已配置，但 AI Foundation 或所选模型当前不可用。新的评论不会补偿处理，其他链接管理功能不受影响。
+        </template>
+      </VAlert>
 
-    <div
-      class=":uno: mb-4 flex flex-col gap-3 border border-gray-200 rounded-lg bg-white/90 p-3 shadow-sm md:flex-row md:items-center md:justify-between"
-    >
-      <VSpace class=":uno: flex-wrap">
-        <VButton size="sm" @click="groupCreationModalVisible = true">新建分组</VButton>
-        <VButton size="sm" @click="groupSortModalVisible = true">调整排序</VButton>
-        <VButton size="sm" @click="linkImportModalVisible = true">批量导入</VButton>
-        <VButton size="sm" @click="openLinkApplicationList()">友链申请</VButton>
-        <VButton size="sm" :loading="isVerifyingAllLinks" @click="handleVerifyAllLinks">
-          <template #icon>
-            <RiPulseLine />
-          </template>
-          检测全部
-        </VButton>
-      </VSpace>
-
-      <div class=":uno: flex items-center gap-2">
-        <FilterDropdown v-model="selectedStatusFilter" label="状态" :items="statusFilterOptions" />
-
-        <VButton size="sm" variant="ghost" shape="circle" label="刷新" :loading="isFetching" @click="refetch()">
-          <template #icon>
-            <IconRefreshLine />
-          </template>
-        </VButton>
-      </div>
-    </div>
-
-    <VLoading v-if="isLoading" />
-
-    <div class=":uno: space-y-4" v-else-if="filteredGroups.length">
-      <LinksCard
-        v-for="groupWithLinks in filteredGroups"
-        :group-with-links="groupWithLinks"
-        :key="groupWithLinks.group?.metadata.name"
+      <VAlert
+        v-if="pendingCount > 0"
+        :title="`有 ${pendingCount} 条待审核的友链申请`"
+        color="neutral"
+        :closable="false"
       >
-      </LinksCard>
+        <template #description>
+          <button @click="openLinkApplicationList('PENDING')" class=":uno: cursor-pointer hover:underline">
+            查看并处理申请
+          </button>
+        </template>
+      </VAlert>
+
+      <VCard>
+        <div class=":uno: flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <VSpace wrap>
+            <VButton size="sm" @click="groupCreationModalVisible = true">新建分组</VButton>
+            <VButton size="sm" @click="groupSortModalVisible = true">调整排序</VButton>
+            <VButton size="sm" @click="linkImportModalVisible = true">批量导入</VButton>
+            <VButton size="sm" @click="openLinkApplicationList()">友链申请</VButton>
+            <VButton size="sm" :loading="isVerifyingAllLinks" @click="handleVerifyAllLinks">
+              <template #icon>
+                <RiPulseLine />
+              </template>
+              检测全部
+            </VButton>
+          </VSpace>
+
+          <div class=":uno: flex items-center gap-2">
+            <VFilterDropdown
+              v-model="selectedStatusFilter"
+              label="状态"
+              :options="statusFilterOptions"
+              :deselectable="false"
+            />
+
+            <VButton size="sm" variant="ghost" shape="circle" label="刷新" :loading="isFetching" @click="refetch()">
+              <template #icon>
+                <IconRefreshLine />
+              </template>
+            </VButton>
+          </div>
+        </div>
+      </VCard>
+
+      <VLoading v-if="isLoading" />
+
+      <div class=":uno: flex flex-col gap-4" v-else-if="filteredGroups.length">
+        <LinksCard
+          v-for="groupWithLinks in filteredGroups"
+          :group-with-links="groupWithLinks"
+          :key="groupWithLinks.group?.metadata.name"
+        >
+        </LinksCard>
+      </div>
+      <VCard v-else>
+        <VEmpty size="sm" :show-image="false" title="暂无符合条件的链接" />
+      </VCard>
     </div>
-    <div v-else class=":uno: border rounded-base border-dashed">
-      <VEmpty size="sm" :show-image="false" title="暂无符合条件的链接" />
-    </div>
-  </div>
+  </VPageShell>
 
   <GroupCreationModal v-if="groupCreationModalVisible" @close="groupCreationModalVisible = false" />
   <GroupSortModal v-if="groupSortModalVisible" @close="groupSortModalVisible = false" />

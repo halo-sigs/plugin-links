@@ -3,7 +3,7 @@ import { linksConsoleApiClient, linksPublicApiClient } from "@/api";
 import type { LinkGroupVo } from "@/api/generated";
 import { QK_LINK_GROUPS } from "@/composables/use-group-fetch";
 import { QK_GROUPS_WITH_LINKS } from "@/composables/use-link-fetch";
-import { Toast, VButton, VLoading, VModal, VSpace } from "@halo-dev/components";
+import { Toast, VButton, VCard, VLoading, VModal, VSpace } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
 import { onMounted, ref } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
@@ -61,22 +61,24 @@ async function handleSave() {
   <VModal title="调整分组排序" ref="modal" :centered="false" :mount-to-body="true" :width="600" @close="emit('close')">
     <div>
       <VLoading v-if="isLoading" />
-      <VueDraggable v-model="groups" class=":uno: rounded-base overflow-hidden border divide-y divide-gray-100">
-        <div
-          v-for="group in groups"
-          :key="group.metadata?.name"
-          class=":uno: flex cursor-move items-center gap-2 px-3 py-2 text-sm text-gray-600 font-semibold transition-colors hover:text-gray-900"
-        >
-          <RiDragMove2Line class=":uno: size-4" />
-          <div>
-            {{ group.spec?.displayName }}
+      <VCard flush shadow="never">
+        <VueDraggable v-model="groups" class=":uno: divide-y divide-border">
+          <div
+            v-for="group in groups"
+            :key="group.metadata?.name"
+            class=":uno: flex cursor-move items-center gap-2 px-3 py-2 text-sm text-foreground-secondary font-semibold transition-colors hover:text-foreground"
+          >
+            <RiDragMove2Line class=":uno: size-4" />
+            <div>
+              {{ group.spec?.displayName }}
+            </div>
           </div>
-        </div>
-      </VueDraggable>
+        </VueDraggable>
+      </VCard>
     </div>
     <template #footer>
       <VSpace>
-        <VButton :loading="isSubmitting" @click="handleSave">保存</VButton>
+        <VButton color="primary" :loading="isSubmitting" @click="handleSave">保存</VButton>
         <VButton @click="modal?.close()">关闭</VButton>
       </VSpace>
     </template>

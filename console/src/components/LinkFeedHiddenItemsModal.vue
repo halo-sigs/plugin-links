@@ -104,12 +104,18 @@ async function handleReload() {
         <span class=":uno: hidden-feed__selection" role="status">
           {{ selectedCount ? `已选 ${selectedCount} 篇` : "勾选文章后可批量恢复" }}
         </span>
-        <VSpace class=":uno: flex-wrap">
+        <VSpace wrap>
           <VButton size="sm" variant="ghost" :disabled="!items.length || allLoadedSelected" @click="selectAllLoaded">
             全选已加载
           </VButton>
           <VButton size="sm" variant="ghost" :disabled="!selectedCount" @click="clearSelection">取消选择</VButton>
-          <VButton size="sm" :disabled="!selectedCount" :loading="isUpdating" @click="handleBatchUnhide">
+          <VButton
+            size="sm"
+            color="primary"
+            :disabled="!selectedCount"
+            :loading="isUpdating"
+            @click="handleBatchUnhide"
+          >
             恢复所选{{ selectedCount ? ` (${selectedCount})` : "" }}
           </VButton>
         </VSpace>
@@ -138,31 +144,33 @@ async function handleReload() {
 </template>
 
 <style scoped>
-.hidden-feed {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.hidden-feed__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.hidden-feed__selection {
-  color: rgb(113 113 122);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-
-@media (max-width: 767px) {
-  .hidden-feed__toolbar {
-    align-items: stretch;
+@layer halo-plugins.PluginLinks {
+  .hidden-feed {
+    display: flex;
+    min-width: 0;
     flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .hidden-feed__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hidden-feed__selection {
+    color: var(--ui-color-foreground-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  @media (max-width: 767px) {
+    .hidden-feed__toolbar {
+      align-items: stretch;
+      flex-direction: column;
+    }
   }
 }
 </style>
