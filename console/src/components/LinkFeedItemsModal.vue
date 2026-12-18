@@ -35,7 +35,7 @@ const isLoading = computed(() => props.feed.isLoading.value);
 
     <template #footer>
       <VSpace>
-        <VButton type="secondary" :loading="isLoading" @click="feed.reload()">重新加载</VButton>
+        <VButton :loading="isLoading" @click="feed.reload()">重新加载</VButton>
         <VButton @click="modal?.close()">关闭</VButton>
       </VSpace>
     </template>

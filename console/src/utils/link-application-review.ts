@@ -40,21 +40,21 @@ export function buildLinkApplicationCleanupParams(filter: LinkApplicationHistory
 
 export interface LinkApplicationStatusMeta {
   label: string;
-  tagType: "default" | "primary" | "success" | "warning" | "danger";
+  tagColor: "neutral" | "primary" | "success" | "warning" | "danger";
 }
 
 export function linkApplicationStatusMeta(status: string | undefined): LinkApplicationStatusMeta {
   switch (status) {
     case "PENDING":
-      return { label: "待审核", tagType: "warning" };
+      return { label: "待审核", tagColor: "warning" };
     case "APPROVING":
-      return { label: "审批中", tagType: "primary" };
+      return { label: "审批中", tagColor: "primary" };
     case "APPROVED":
-      return { label: "已通过", tagType: "success" };
+      return { label: "已通过", tagColor: "success" };
     case "REJECTED":
-      return { label: "已拒绝", tagType: "danger" };
+      return { label: "已拒绝", tagColor: "danger" };
     default:
-      return { label: status || "未知", tagType: "default" };
+      return { label: status || "未知", tagColor: "neutral" };
   }
 }
 

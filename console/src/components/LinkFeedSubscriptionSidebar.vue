@@ -2,7 +2,7 @@
 import type { Link, LinkFeedUnreadSummary } from "@/api/generated";
 import { linkTitle, rssFeedUrls } from "@/composables/link-feed-status";
 import { linkFeedUnreadCount } from "@/composables/use-link-feed-unread-summary";
-import { IconInformation } from "@halo-dev/components";
+import { VCard, VEmpty, VLoading, VTag } from "@halo-dev/components";
 import { computed } from "vue";
 import Rss2FillIcon from "~icons/mingcute/rss-2-fill";
 
@@ -42,16 +42,12 @@ function itemCountText(count?: number) {
 </script>
 
 <template>
-  <aside class=":uno: subscription-panel">
-    <div class=":uno: subscription-panel__header">
-      <div class=":uno: subscription-panel__title">
-        <span>RSS</span>
-        <strong>订阅</strong>
-      </div>
-      <span class=":uno: subscription-count">{{ links.length }}</span>
-    </div>
+  <VCard as="aside" title="订阅" class=":uno: subscription-panel">
+    <template #actions>
+      <VTag color="neutral" variant="soft" size="sm">{{ links.length }}</VTag>
+    </template>
 
-    <div v-if="loading && !links.length" class=":uno: subscription-empty">加载订阅中...</div>
+    <VLoading v-if="loading && !links.length" />
 
     <div v-else class=":uno: subscription-list">
       <button
@@ -102,70 +98,20 @@ function itemCountText(count?: number) {
         </span>
       </button>
 
-      <div v-if="!links.length" class=":uno: flex items-center justify-center">
-        <div class=":uno: subscription-empty">暂无已订阅链接</div>
-        <IconInformation
-          v-tooltip="`需要在具体的链接中启用 RSS 订阅并添加链接`"
-          class=":uno: size-4 text-gray-500 hover:text-gray-900"
-        />
-      </div>
+      <VEmpty
+        v-if="!links.length"
+        size="sm"
+        :show-image="false"
+        title="暂无订阅链接"
+        message="在链接中启用 RSS 订阅后会显示在这里"
+      />
     </div>
-  </aside>
+  </VCard>
 </template>
 
 <style scoped>
 .subscription-panel {
   min-width: 0;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  background: rgb(255 255 255);
-  padding: 0.75rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-}
-
-.subscription-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.subscription-panel__title {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.subscription-panel__title span {
-  color: rgb(113 113 122);
-  font-size: 0.6875rem;
-  font-weight: 650;
-  line-height: 0.875rem;
-}
-
-.subscription-panel__title strong {
-  color: rgb(24 24 27);
-  font-size: 0.9375rem;
-  font-weight: 650;
-  line-height: 1.25rem;
-}
-
-.subscription-count {
-  display: inline-flex;
-  min-width: 1.75rem;
-  height: 1.5rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 999px;
-  background: rgb(250 250 250);
-  color: rgb(82 82 91);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
-  padding: 0 0.5rem;
 }
 
 .subscription-list {
@@ -282,14 +228,6 @@ function itemCountText(count?: number) {
 
 .subscription-item__count--muted {
   color: rgb(161 161 170);
-}
-
-.subscription-empty {
-  padding: 1.5rem 0.75rem;
-  color: rgb(113 113 122);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  text-align: center;
 }
 
 @media (min-width: 1024px) {
