@@ -4,3 +4,10 @@ blockExoticSubdeps: false
 allowBuilds:
   core-js: true
   vue-demi: true
+
+minimumReleaseAgeExclude:
+  - '@halo-dev/api-client@2.28.0'
+  - '@halo-dev/components@2.28.0'
+  - '@halo-dev/design-tokens@2.28.0'
+  - '@halo-dev/ui-plugin-bundler-kit@2.28.0'
+  - '@halo-dev/ui-shared@2.28.0'
