@@ -12,16 +12,16 @@ MCP Server 为下面的本地工具名生成协议名前缀；客户端应使用
 
 | 工具 | 参数 | 行为 |
 | --- | --- | --- |
-| `list_links` | `keyword`、`groupName` 或 `ungrouped`、`accessState`、`backlinkState`、`page`、`size`、`sortBy`、`sortDirection` | 搜索名称、描述、URL，按分组和已保存的检测状态筛选，返回摘要及分页信息 |
-| `get_link` | `name` | 返回基本资料、RSS 配置和状态、带检测时间的验证结果 |
-| `create_link` | 必填 `url`、`displayName`；可选 `description`、`logo`、`groupName`、`priority`、`rssEnabled`、`feedUrls`、`backlinkScanUrl` | 创建链接，未提供排序时追加在现有链接之后；允许重复 URL |
+| `list_links` | `keyword`、`groupName` 或 `ungrouped`、`privateLink`、`accessState`、`backlinkState`、`page`、`size`、`sortBy`、`sortDirection` | 搜索名称、描述、URL，按分组、链接自身私有标记和已保存的检测状态筛选，返回摘要及分页信息 |
+| `get_link` | `name` | 返回基本资料、私有标记、RSS 配置和状态、带检测时间的验证结果 |
+| `create_link` | 必填 `url`、`displayName`；可选 `description`、`logo`、`groupName`、`priority`、`privateLink`、`rssEnabled`、`feedUrls`、`backlinkScanUrl` | 创建链接，未提供排序时追加在现有链接之后；允许重复 URL |
 | `update_link` | `name` 及至少一个上述可编辑字段 | 只修改明确提供的字段 |
 | `delete_link` | `name` | 删除链接，并异步清理对应订阅缓存 |
 | `move_links` | `names`、`groupName` | 批量移动，空字符串目标表示未分组，返回逐项结果 |
 | `sort_links` | 有序 `names` | 将指定链接的 priority 设为 0、1、2…，不修改其他链接或分组归属 |
-| `list_link_groups` | `page`、`size` | 按 priority 和名称排序，返回分组标识、显示名和分页信息 |
-| `create_link_group` | `displayName`、可选 `priority` | 创建分组，默认追加在现有分组之后 |
-| `update_link_group` | `name`、可选 `displayName`、`priority` | 只修改明确提供的字段，至少提供一个字段 |
+| `list_link_groups` | `page`、`size`、可选 `privateGroup` | 按 priority 和名称排序，返回分组标识、显示名、私有标记和分页信息 |
+| `create_link_group` | `displayName`、可选 `priority`、`privateGroup` | 创建分组，默认追加在现有分组之后 |
+| `update_link_group` | `name`、可选 `displayName`、`priority`、`privateGroup` | 只修改明确提供的字段，至少提供一个字段 |
 | `delete_link_group` | `name`、可选 `deleteLinks` | 默认将成员移至未分组；`deleteLinks=true` 连带删除成员及对应订阅缓存 |
 | `sort_link_groups` | 有序 `names` | 将指定分组的 priority 设为 0、1、2…，不修改其他分组 |
 
@@ -29,6 +29,8 @@ MCP Server 为下面的本地工具名生成协议名前缀；客户端应使用
 - 分页默认 `page=1`、`size=20`，每页最多 100 条。
 - `sortBy` 支持 `priority`、`displayName`、`creationTimestamp`；方向为 `asc` 或 `desc`，默认 priority 升序。
 - `ungrouped=true` 包括未设置分组及引用不存在分组的链接，与 `groupName` 互斥。
+- `privateLink` 筛选链接自身的私有标记；`privateGroup` 筛选分组自身的私有标记。未设置按 `false` 处理。
+- `privateLink=true` 会使链接及其 RSS 数据仅对具有链接查看权限的用户可见；`privateGroup=true` 会使分组及其链接、RSS 数据仅对这些用户可见。MCP 管理工具仍可读取和修改私有资源，访问由 MCP Server 的工具白名单控制。
 - `accessState` 支持 `UNKNOWN`、`CHECKING`、`ACCESSIBLE`、`INACCESSIBLE`；`backlinkState` 支持 `UNKNOWN`、`CHECKING`、`FOUND`、`MISSING`、`NOT_CONFIGURED`、`FAILED`。`UNKNOWN` 表示没有保存对应检测状态。
 - 更新中的空 `groupName` 取消分组；空 `description`、`logo`、`backlinkScanUrl` 清空该字段；省略字段则保留原值。不接受 `null` 代替清空操作。
 - 启用 RSS 必须提供或已经具有有效的 `feedUrls`。关闭 RSS 会异步清理订阅缓存。

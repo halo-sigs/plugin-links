@@ -25,6 +25,7 @@ import org.openapi4j.schema.validator.v3.SchemaValidator;
 import org.springframework.dao.OptimisticLockingFailureException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Scheme;
@@ -32,6 +33,7 @@ import run.halo.app.extension.Unstructured;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkGroup;
 import run.halo.links.service.LinkGroupService;
+import run.halo.links.support.QueryConditionEvaluator;
 import run.halo.links.verification.LinkVerificationRequest;
 import run.halo.links.verification.LinkVerificationService;
 import run.halo.links.verification.LinkVerificationTriggerResult;
@@ -100,6 +102,8 @@ class LinkToolProviderTest {
         assertThat(call("update_link", Map.of("name", "one", "url", "file:///tmp/data"))
             .error()).isTrue();
         assertThat(call("update_link", Map.of("name", "one", "priority", 1.5)).error()).isTrue();
+        assertThat(call("update_link", Map.of("name", "one", "privateLink", "yes")).error())
+            .isTrue();
         verify(client, never()).update(any(Link.class));
     }
 
@@ -326,6 +330,125 @@ class LinkToolProviderTest {
         McpSchemaAssertions.assertValid(definition, McpSupport.result(metadata));
     }
 
+    @Test
+    void shouldCreateAndUpdatePrivateLinkFlag() {
+        when(client.create(any(Link.class))).thenAnswer(invocation -> {
+            Link created = invocation.getArgument(0);
+            created.getMetadata().setName("one");
+            return Mono.just(validateLink(created));
+        });
+
+        var created = call("create_link", Map.of("url", "https://example.com/one",
+            "displayName", "One", "priority", 1, "privateLink", true));
+
+        assertThat(created.error()).isFalse();
+        assertThat(created.structuredContent()).containsEntry("privateLink", true);
+        var createdCaptor = ArgumentCaptor.forClass(Link.class);
+        verify(client).create(createdCaptor.capture());
+        assertThat(createdCaptor.getValue().getSpec().getPrivateLink()).isTrue();
+
+        var existing = link("one", null);
+        existing.getSpec().setPrivateLink(true);
+        when(client.fetch(Link.class, "one")).thenReturn(Mono.just(existing));
+        when(client.update(any(Link.class)))
+            .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        var updated = call("update_link", Map.of("name", "one", "privateLink", false));
+
+        assertThat(updated.error()).isFalse();
+        assertThat(updated.structuredContent()).containsEntry("privateLink", false);
+        assertThat(existing.getSpec().getPrivateLink()).isFalse();
+    }
+
+    @Test
+    void shouldCreateAndUpdatePrivateGroupFlag() {
+        when(client.create(any(LinkGroup.class))).thenAnswer(invocation -> {
+            LinkGroup created = invocation.getArgument(0);
+            created.getMetadata().setName("group-a");
+            return Mono.just(created);
+        });
+
+        var created = call("create_link_group", Map.of("displayName", "Group A", "priority", 1,
+            "privateGroup", true));
+
+        assertThat(created.error()).isFalse();
+        assertThat(created.structuredContent()).containsEntry("privateGroup", true);
+        var createdCaptor = ArgumentCaptor.forClass(LinkGroup.class);
+        verify(client).create(createdCaptor.capture());
+        var group = createdCaptor.getValue();
+        assertThat(group.getSpec().getPrivateGroup()).isTrue();
+
+        when(client.fetch(LinkGroup.class, "group-a")).thenReturn(Mono.just(group));
+        when(client.update(any(LinkGroup.class)))
+            .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        var updated = call("update_link_group", Map.of("name", "group-a", "privateGroup", false));
+
+        assertThat(updated.error()).isFalse();
+        assertThat(updated.structuredContent()).containsEntry("privateGroup", false);
+        assertThat(group.getSpec().getPrivateGroup()).isFalse();
+    }
+
+    @Test
+    void shouldFilterLinksByOwnPrivateFlag() {
+        var privateLink = link("private", null);
+        privateLink.getSpec().setPrivateLink(true);
+        var unset = link("unset", null);
+        var explicitPublic = link("explicit-public", null);
+        explicitPublic.getSpec().setPrivateLink(false);
+        var links = List.of(privateLink, unset, explicitPublic);
+        when(client.listBy(eq(Link.class), any(ListOptions.class), any()))
+            .thenAnswer(invocation -> {
+                ListOptions options = invocation.getArgument(1);
+                var matched = links.stream()
+                    .filter(link -> QueryConditionEvaluator.matches(options, link))
+                    .toList();
+                return Mono.just(new run.halo.app.extension.ListResult<>(1, 20,
+                    matched.size(), matched));
+            });
+
+        var privateResult = call("list_links", Map.of("privateLink", true));
+        assertThat(privateResult.error()).isFalse();
+        assertThat(resultNames(privateResult)).containsExactly("private");
+
+        var publicResult = call("list_links", Map.of("privateLink", false));
+        assertThat(publicResult.error()).isFalse();
+        assertThat(resultNames(publicResult)).containsExactlyInAnyOrder("unset", "explicit-public");
+    }
+
+    @Test
+    void shouldFilterGroupsByOwnPrivateFlag() {
+        var privateGroup = group("private-group", true);
+        var publicGroup = group("public-group", false);
+        var unsetGroup = group("unset-group", null);
+        var groups = List.of(privateGroup, publicGroup, unsetGroup);
+        when(client.listBy(eq(LinkGroup.class), any(ListOptions.class), any()))
+            .thenAnswer(invocation -> {
+                ListOptions options = invocation.getArgument(1);
+                var matched = groups.stream()
+                    .filter(group -> QueryConditionEvaluator.matches(options, group))
+                    .toList();
+                return Mono.just(new run.halo.app.extension.ListResult<>(1, 20,
+                    matched.size(), matched));
+            });
+
+        var privateResult = call("list_link_groups", Map.of("privateGroup", true));
+        assertThat(privateResult.error()).isFalse();
+        assertThat(resultNames(privateResult)).containsExactly("private-group");
+
+        var publicResult = call("list_link_groups", Map.of("privateGroup", false));
+        assertThat(publicResult.error()).isFalse();
+        assertThat(resultNames(publicResult))
+            .containsExactlyInAnyOrder("public-group", "unset-group");
+    }
+
+    private static List<String> resultNames(McpToolResult result) {
+        var items = (List<?>) result.structuredContent().get("items");
+        return items.stream()
+            .map(item -> (String) ((Map<?, ?>) item).get("name"))
+            .toList();
+    }
+
     private McpToolResult call(String name, Map<String, Object> args) {
         var tool = provider.tools().filter(value -> value.name().equals(name)).blockFirst();
         return McpSchemaAssertions.assertOutput(tool,
@@ -352,5 +475,15 @@ class LinkToolProviderTest {
         link.getSpec().setUrl("https://example.com/" + name);
         link.getSpec().setGroupName(group);
         return link;
+    }
+
+    private static LinkGroup group(String name, Boolean privateGroup) {
+        var group = new LinkGroup();
+        group.setMetadata(new Metadata());
+        group.getMetadata().setName(name);
+        group.setSpec(new LinkGroup.LinkGroupSpec());
+        group.getSpec().setDisplayName(name);
+        group.getSpec().setPrivateGroup(privateGroup);
+        return group;
     }
 }
