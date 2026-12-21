@@ -30,12 +30,13 @@ class LinksSqliteDatabaseTest {
     void shouldCreateConfiguredVersionedDatabase() {
         LinksSqliteDatabase database = database();
         try {
-            assertThat(pragma(database, "user_version")).isEqualTo("1");
+            assertThat(pragma(database, "user_version")).isEqualTo("2");
             assertThat(pragma(database, "journal_mode")).isEqualToIgnoringCase("wal");
             assertThat(pragma(database, "synchronous")).isEqualTo("2");
             assertThat(pragma(database, "busy_timeout")).isEqualTo("5000");
             assertThat(columnExists(database, "link_feed_items", "hidden")).isTrue();
             assertThat(indexExists(database, "idx_feed_items_hidden_recent")).isTrue();
+            assertThat(columnExists(database, "link_feed_visibility", "is_private")).isTrue();
             assertThat(database.isAvailable()).isTrue();
         } finally {
             database.destroy();
@@ -50,8 +51,9 @@ class LinksSqliteDatabaseTest {
         LinksSqliteDatabase database = new LinksSqliteDatabase(dbPath);
         try {
             assertThat(database.isAvailable()).isTrue();
-            assertThat(pragma(database, "user_version")).isEqualTo("1");
+            assertThat(pragma(database, "user_version")).isEqualTo("2");
             assertThat(columnExists(database, "link_feed_items", "hidden")).isTrue();
+            assertThat(columnExists(database, "link_feed_visibility", "is_private")).isTrue();
             int hidden = database.execute(connection -> {
                 try (var statement = connection.createStatement();
                     var result = statement.executeQuery(
@@ -78,7 +80,7 @@ class LinksSqliteDatabaseTest {
             assertThat(restarted.isAvailable()).isTrue();
             assertThat(new SqliteLinkFeedItemStore(restarted).countSummary().getHiddenCount())
                 .isOne();
-            assertThat(pragma(restarted, "user_version")).isEqualTo("1");
+            assertThat(pragma(restarted, "user_version")).isEqualTo("2");
         } finally {
             restarted.destroy();
         }

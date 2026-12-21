@@ -15,7 +15,6 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
-import tools.jackson.databind.json.JsonMapper;
 import run.halo.app.theme.finders.Finder;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkGroup;
@@ -25,10 +24,12 @@ import run.halo.links.rss.LinkFeedItemQuery;
 import run.halo.links.rss.LinkFeedItemStore;
 import run.halo.links.rss.LinkFeedStorageUnavailableException;
 import run.halo.links.service.LinkFeedPublicQueryService;
+import run.halo.links.service.LinkPublicQueryService;
 import run.halo.links.vo.LinkFeedGroupVo;
 import run.halo.links.vo.LinkFeedItemPageVo;
 import run.halo.links.vo.LinkFeedItemVo;
 import run.halo.links.vo.LinkFeedVo;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.data.domain.Sort.Order.asc;
 import static run.halo.app.extension.index.query.Queries.isNull;
@@ -45,11 +46,15 @@ public class LinkFeedFinderImpl implements LinkFeedFinder {
 
     private final LinkFeedItemStore itemStore;
 
-    public LinkFeedFinderImpl(ReactiveExtensionClient client, LinkFeedPublicQueryService linkFeedPublicQueryService,
-        LinkFeedItemStore itemStore) {
+    private final LinkPublicQueryService linkPublicQueryService;
+
+    public LinkFeedFinderImpl(ReactiveExtensionClient client,
+        LinkFeedPublicQueryService linkFeedPublicQueryService,
+        LinkFeedItemStore itemStore, LinkPublicQueryService linkPublicQueryService) {
         this.client = client;
         this.linkFeedPublicQueryService = linkFeedPublicQueryService;
         this.itemStore = itemStore;
+        this.linkPublicQueryService = linkPublicQueryService;
     }
 
     @Override
@@ -79,52 +84,62 @@ public class LinkFeedFinderImpl implements LinkFeedFinder {
     }
 
     private Flux<LinkFeedGroupVo> groupByWhenPublicEnabled(Integer limit) {
-        var linkOptions = new ListOptions();
-        linkOptions.setFieldSelector(
+        var groupBaseOptions = new ListOptions();
+        groupBaseOptions.setFieldSelector(
+            FieldSelector.of(isNull("metadata.deletionTimestamp")));
+        var linkBaseOptions = new ListOptions();
+        linkBaseOptions.setFieldSelector(
             FieldSelector.of(isNull("metadata.deletionTimestamp")));
 
         return Mono.zip(
-                listAllGroups(ListOptions.builder().build()),
-                listAllLinkFeeds(linkOptions,limit)
+                linkPublicQueryService.visibleGroupOptions(groupBaseOptions),
+                linkPublicQueryService.visibleLinkOptions(linkBaseOptions)
             )
-            .flatMapMany(tuple -> {
-                var groups = tuple.getT1();
-                var allLinks = tuple.getT2();
+            .flatMapMany(options -> Mono.zip(
+                    listAllGroups(options.getT1()),
+                    listAllLinkFeeds(options.getT2(), limit)
+                )
+                .flatMapMany(tuple -> {
+                    var groups = tuple.getT1();
+                    var allLinks = tuple.getT2();
 
-                Map<String, List<LinkFeedVo>> linksByGroup = allLinks.stream()
-                    .collect(Collectors.groupingBy(link ->
-                        link.getSpec() != null
-                            && link.getSpec().getGroupName() != null
-                            ? link.getSpec().getGroupName()
-                            : UNGROUPED_NAME));
+                    Map<String, List<LinkFeedVo>> linksByGroup = allLinks.stream()
+                        .collect(Collectors.groupingBy(link ->
+                            link.getSpec() != null
+                                && link.getSpec().getGroupName() != null
+                                ? link.getSpec().getGroupName()
+                                : UNGROUPED_NAME));
 
-                var result = groups.stream()
-                    .map(group -> {
-                        var links = linksByGroup.getOrDefault(
-                            group.getMetadata().getName(), List.of());
+                    var result = groups.stream()
+                        .map(group -> {
+                            var links = linksByGroup.getOrDefault(
+                                group.getMetadata().getName(), List.of());
 
-                        links = links.stream()
-                            .sorted(Comparator.comparing((LinkFeedVo link) -> {
-                                    List<LinkFeedItemVo> linkFeedItems = link.getFeeds();
-                                    if (linkFeedItems != null && !linkFeedItems.isEmpty()) {
-                                        return linkFeedItems.get(0).getPublishedAt();
-                                    }
-                                    return null;
-                                }, Comparator.nullsLast(Comparator.reverseOrder())
-                            )).toList();
-                        return group.withLinks(links);
-                    })
-                    .toList();
+                            links = links.stream()
+                                .sorted(Comparator.comparing((LinkFeedVo link) -> {
+                                        List<LinkFeedItemVo> linkFeedItems =
+                                            link.getFeeds();
+                                        if (linkFeedItems != null
+                                            && !linkFeedItems.isEmpty()) {
+                                            return linkFeedItems.get(0)
+                                                .getPublishedAt();
+                                        }
+                                        return null;
+                                    }, Comparator.nullsLast(Comparator.reverseOrder())
+                                )).toList();
+                            return group.withLinks(links);
+                        })
+                        .toList();
 
-                var ungroupedLinks = linksByGroup.get(UNGROUPED_NAME);
-                if (ungroupedLinks != null && !ungroupedLinks.isEmpty()) {
-                    return Flux.fromIterable(result)
-                        .concatWith(ungrouped()
-                            .map(LinkFeedGroupVo::from)
-                            .map(group -> group.withLinks(ungroupedLinks)));
-                }
-                return Flux.fromIterable(result);
-            });
+                    var ungroupedLinks = linksByGroup.get(UNGROUPED_NAME);
+                    if (ungroupedLinks != null && !ungroupedLinks.isEmpty()) {
+                        return Flux.fromIterable(result)
+                            .concatWith(ungrouped()
+                                .map(LinkFeedGroupVo::from)
+                                .map(group -> group.withLinks(ungroupedLinks)));
+                    }
+                    return Flux.fromIterable(result);
+                }));
     }
 
     private Mono<List<LinkFeedGroupVo>> listAllGroups(ListOptions options) {

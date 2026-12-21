@@ -16,6 +16,7 @@ public class LinkFeedItemQuery {
     private Boolean favorite;
     private Boolean readLater;
     private Boolean hidden;
+    private LinkFeedVisibilityScope visibilityScope = LinkFeedVisibilityScope.ALL;
     private int limit = DEFAULT_LIMIT;
 
     public int normalizedLimit() {

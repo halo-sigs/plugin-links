@@ -1,5 +1,13 @@
 package run.halo.links.service.impl;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -16,17 +24,11 @@ import run.halo.links.rss.LinkFeedItemQuery;
 import run.halo.links.rss.LinkFeedItemStore;
 import run.halo.links.rss.LinkFeedPublicSettingsFetcher;
 import run.halo.links.rss.LinkFeedStorageUnavailableException;
+import run.halo.links.rss.LinkFeedVisibilityScope;
 import run.halo.links.service.LinkFeedPublicQueryService;
+import run.halo.links.service.LinkPublicQueryService;
 import run.halo.links.vo.LinkFeedItemPageVo;
 import run.halo.links.vo.LinkFeedItemVo;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static run.halo.app.extension.index.query.Queries.and;
 import static run.halo.app.extension.index.query.Queries.equal;
@@ -43,13 +45,16 @@ public class LinkFeedPublicQueryServiceImpl implements LinkFeedPublicQueryServic
 
     private final LinkFeedPublicSettingsFetcher publicSettingsFetcher;
 
+    private final LinkPublicQueryService linkPublicQueryService;
+
     public LinkFeedPublicQueryServiceImpl(ReactiveExtensionClient client,
-        LinkFeedItemStore itemStore, LinkFeedPublicSettingsFetcher publicSettingsFetcher) {
+        LinkFeedItemStore itemStore, LinkFeedPublicSettingsFetcher publicSettingsFetcher,
+        LinkPublicQueryService linkPublicQueryService) {
         this.client = client;
         this.itemStore = itemStore;
         this.publicSettingsFetcher = publicSettingsFetcher;
+        this.linkPublicQueryService = linkPublicQueryService;
     }
-
 
     @Override
     public Mono<Boolean> isPublicEnabled() {
@@ -61,70 +66,91 @@ public class LinkFeedPublicQueryServiceImpl implements LinkFeedPublicQueryServic
         return Mono.defer(() -> StringUtils.hasText(groupName)
                 ? listByGroup(groupName, query)
                 : listItems(query))
-            .subscribeOn(Schedulers.boundedElastic())
             .onErrorResume(LinkFeedStorageUnavailableException.class,
                 error -> Mono.just(emptyPage()));
     }
 
     public Mono<LinkFeedItemPageVo> listItems(LinkFeedItemQuery query) {
-        LinkFeedItemQuery requested = Optional.ofNullable(query).orElse(new LinkFeedItemQuery());
-        int limit = requested.normalizedLimit();
-        LinkFeedItemQuery storeQuery = new LinkFeedItemQuery();
-        storeQuery.setLinkName(requested.getLinkName());
-        storeQuery.setBeforePublishedAt(requested.getBeforePublishedAt());
-        storeQuery.setBeforeId(requested.getBeforeId());
-        storeQuery.setRead(requested.getRead());
-        storeQuery.setFavorite(requested.getFavorite());
-        storeQuery.setReadLater(requested.getReadLater());
-        storeQuery.setHidden(false);
-        storeQuery.setLimit(limit + 1);
+        return linkPublicQueryService.canViewPrivateLinks()
+            .publishOn(Schedulers.boundedElastic())
+            .flatMap(canViewPrivate -> {
+                LinkFeedItemQuery requested = Optional.ofNullable(query)
+                    .orElse(new LinkFeedItemQuery());
+                int limit = requested.normalizedLimit();
 
-        List<LinkFeedItem> items = itemStore.listRecent(storeQuery);
-        boolean hasNext = items.size() > limit;
-        List<LinkFeedItem> pageItems = hasNext ? items.subList(0, limit) : items;
+                LinkFeedItemQuery storeQuery = new LinkFeedItemQuery();
+                storeQuery.setLinkName(requested.getLinkName());
+                storeQuery.setBeforePublishedAt(requested.getBeforePublishedAt());
+                storeQuery.setBeforeId(requested.getBeforeId());
+                storeQuery.setRead(requested.getRead());
+                storeQuery.setFavorite(requested.getFavorite());
+                storeQuery.setReadLater(requested.getReadLater());
+                storeQuery.setHidden(false);
+                storeQuery.setLimit(limit + 1);
+                storeQuery.setVisibilityScope(canViewPrivate
+                    ? LinkFeedVisibilityScope.ACTIVE_ONLY
+                    : LinkFeedVisibilityScope.PUBLIC_ONLY);
 
-        var linkNames = pageItems.stream()
-            .map(item -> item.getLinkName())
-            .collect(Collectors.toSet());
+                List<LinkFeedItem> items = itemStore.listRecent(storeQuery);
+                boolean hasNext = items.size() > limit;
+                List<LinkFeedItem> pageItems = hasNext ? items.subList(0, limit) : items;
 
-        return getLinkByLinkNames(linkNames)
-            .collectMap(link -> link.getMetadata().getName())
-            .map(links -> {
+                var pageLinkNames = pageItems.stream()
+                    .map(LinkFeedItem::getLinkName)
+                    .collect(Collectors.toSet());
 
-                List<LinkFeedItemVo> list = pageItems.stream()
-                    .map(item -> {
-                        LinkFeedItemVo vo = LinkFeedItemVo.from(item);
-                        String name = item.getLinkName();
-
-                        var link = links.get(name);
-                        if (link != null) {
-                            if (!StringUtils.hasText(vo.getAuthor())) {
-                                vo.setAuthor(link.getSpec().getDisplayName());
-                            }
-                            vo.setAuthorLogo(link.getSpec().getLogo());
-                            vo.setAuthorUrl(link.getSpec().getUrl());
-                        }
-                        return vo;
-                    }).toList();
-
-                LinkFeedItemVo last = list.isEmpty() ? null : list.get(list.size() - 1);
-                String nextBeforePublishedAt = last == null || last.getPublishedAt() == null
-                    ? null
-                    : last.getPublishedAt().toString();
-                String nextBeforeId = last == null ? null : last.getId();
-                return new LinkFeedItemPageVo(List.copyOf(list), nextBeforePublishedAt, nextBeforeId,
-                    hasNext);
+                return getLinkByLinkNames(pageLinkNames)
+                    .collectMap(link -> link.getMetadata().getName())
+                    .map(links -> buildPageVo(pageItems, links, hasNext));
             });
     }
 
     private Mono<LinkFeedItemPageVo> listByGroup(String groupName, LinkFeedItemQuery query) {
-        var options = ListOptions.builder()
-            .andQuery(equal("spec.groupName", groupName))
+        var groupLookupOptions = ListOptions.builder()
+            .andQuery(equal("metadata.name", groupName))
             .build();
-        return client.listAll(Link.class, options, Sort.unsorted())
-            .collectList()
-            .flatMap(links -> Mono.fromCallable(() -> queryFeedsByLinks(links, query))
-                .subscribeOn(Schedulers.boundedElastic()));
+        return linkPublicQueryService.listAllGroups(groupLookupOptions)
+            .flatMap(groups -> {
+                if (groups.isEmpty()) {
+                    return Mono.just(emptyPage());
+                }
+
+                var linkBaseOptions = ListOptions.builder()
+                    .andQuery(equal("spec.groupName", groupName))
+                    .build();
+                return linkPublicQueryService.visibleLinkOptions(linkBaseOptions)
+                    .flatMap(effectiveLinkOptions ->
+                        client.listAll(Link.class, effectiveLinkOptions, Sort.unsorted())
+                            .collectList()
+                            .publishOn(Schedulers.boundedElastic())
+                            .map(links -> queryFeedsByLinks(links, query)));
+            });
+    }
+
+    private LinkFeedItemPageVo buildPageVo(List<LinkFeedItem> pageItems,
+        Map<String, Link> links, boolean hasNext) {
+
+        List<LinkFeedItemVo> list = pageItems.stream()
+            .map(item -> {
+                LinkFeedItemVo vo = LinkFeedItemVo.from(item);
+                Link link = links.get(item.getLinkName());
+                if (link != null) {
+                    if (!StringUtils.hasText(vo.getAuthor())) {
+                        vo.setAuthor(link.getSpec().getDisplayName());
+                    }
+                    vo.setAuthorLogo(link.getSpec().getLogo());
+                    vo.setAuthorUrl(link.getSpec().getUrl());
+                }
+                return vo;
+            }).toList();
+
+        LinkFeedItemVo last = list.isEmpty() ? null : list.get(list.size() - 1);
+        String nextBeforePublishedAt = last == null || last.getPublishedAt() == null
+            ? null
+            : last.getPublishedAt().toString();
+        String nextBeforeId = last == null ? null : last.getId();
+        return new LinkFeedItemPageVo(List.copyOf(list), nextBeforePublishedAt, nextBeforeId,
+            hasNext);
     }
 
     private LinkFeedItemPageVo queryFeedsByLinks(List<Link> links, LinkFeedItemQuery query) {

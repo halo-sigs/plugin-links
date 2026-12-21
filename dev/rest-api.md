@@ -36,6 +36,12 @@ https://raw.githubusercontent.com/halo-sigs/plugin-links/refs/heads/main/api-doc
 
 `linkfeeds` 会公开已抓取的 RSS 条目内容，因此默认关闭。站点管理员需要在插件设置的 **RSS 订阅** 中开启 **公开 RSS 订阅动态** 后，匿名访问者和主题才能读取该接口。公开返回值不会包含 RSS 订阅地址，也不会返回已在 Console 隐藏的条目或暴露条目的隐藏状态。
 
+### 私有数据可见性
+
+链接和分组支持 `spec.privateLink`、`spec.privateGroup`。具有“链接查看”权限（`role-template-link-view`，包括通过角色依赖继承该权限的用户）以及超级管理员可以在上述公开 API 和主题中正常查看私有链接、私有分组及其 RSS 数据。没有该权限的匿名访客和已登录用户不会在链接列表、随机链接、总数、分组、主题 `/links` 页面或 Feed 接口中看到这些数据。
+
+私有链接及其 RSS 数据对无查看权限的用户完全不可见，即使 `linkfeeds` 的公开查询开关已开启。具有查看权限的用户读取 Feed 时，仍需要开启 **公开 RSS 订阅动态**。
+
 友链申请的请求体、成功响应、Problem Details 错误、CORS 和 CAPTCHA 生命周期请参考
 [主题 API 文档中的“访客友链申请”](./theme-api.md#访客友链申请)。
 

@@ -31,8 +31,23 @@ public class LinkGroupVo implements ExtensionVoOperator {
     public static LinkGroupVo from(LinkGroup linkGroup) {
         return LinkGroupVo.builder()
             .metadata(linkGroup.getMetadata())
-            .spec(linkGroup.getSpec())
+            .spec(publicSpec(linkGroup.getSpec()))
             .links(List.of())
             .build();
+    }
+
+    /**
+     * Copies only fields that are safe to expose. The deprecated {@code spec.links} field is
+     * intentionally omitted because it may still contain names of private links.
+     */
+    static LinkGroup.LinkGroupSpec publicSpec(LinkGroup.LinkGroupSpec spec) {
+        if (spec == null) {
+            return null;
+        }
+        var publicSpec = new LinkGroup.LinkGroupSpec();
+        publicSpec.setDisplayName(spec.getDisplayName());
+        publicSpec.setPriority(spec.getPriority());
+        publicSpec.setPrivateGroup(spec.getPrivateGroup());
+        return publicSpec;
     }
 }

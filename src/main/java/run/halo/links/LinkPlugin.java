@@ -77,10 +77,16 @@ public class LinkPlugin extends BasePlugin {
                     return rss == null ? null : rss.getEnabled();
                 })
             );
+            indexSpecs.add(IndexSpecs.<Link, Boolean>single("spec.privateLink", Boolean.class)
+                .indexFunc(link -> link.getSpec().getPrivateLink())
+            );
         });
         schemeManager.register(LinkGroup.class, indexSpecs -> {
             indexSpecs.add(IndexSpecs.<LinkGroup, Integer>single("spec.priority", Integer.class)
                 .indexFunc(group -> group.getSpec().getPriority())
+            );
+            indexSpecs.add(IndexSpecs.<LinkGroup, Boolean>single("spec.privateGroup", Boolean.class)
+                .indexFunc(group -> group.getSpec().getPrivateGroup())
             );
         });
         schemeManager.register(LinkApplication.class, indexSpecs -> {

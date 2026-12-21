@@ -2,7 +2,7 @@
 import type { GroupFormState } from "@/types";
 import { nextTick, ref } from "vue";
 
-defineProps<{
+const props = defineProps<{
   name?: string;
   formState?: GroupFormState;
 }>();
@@ -12,6 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const annotationsForm = ref();
+const privateGroup = ref(props.formState?.privateGroup ?? false);
 
 async function onSubmit(data: GroupFormState) {
   annotationsForm.value?.handleSubmit();
@@ -24,6 +25,7 @@ async function onSubmit(data: GroupFormState) {
 
   emit("submit", {
     ...data,
+    privateGroup: privateGroup.value || undefined,
     annotations: {
       ...annotations,
       ...customAnnotations,
@@ -52,6 +54,13 @@ async function onSubmit(data: GroupFormState) {
           :value="formState?.displayName"
           validation="required"
           label="分组名称"
+        />
+        <FormKit
+          type="checkbox"
+          name="privateGroup"
+          v-model="privateGroup"
+          label="设为私有"
+          help="私有分组及其下所有链接和 RSS 数据仅具有链接查看权限的用户可见，其他用户不可见"
         />
       </div>
     </div>

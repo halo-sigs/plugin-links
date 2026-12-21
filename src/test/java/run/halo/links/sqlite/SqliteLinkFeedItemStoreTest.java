@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import run.halo.links.rss.LinkFeedItem;
 import run.halo.links.rss.LinkFeedItemQuery;
+import run.halo.links.rss.LinkFeedVisibilityScope;
 
 class SqliteLinkFeedItemStoreTest {
 
@@ -39,6 +40,45 @@ class SqliteLinkFeedItemStoreTest {
                     assertThat(item.getFirstSeenAt())
                         .isEqualTo(Instant.parse("2026-05-22T12:00:00Z"));
                 });
+        } finally {
+            database.destroy();
+        }
+    }
+
+    @Test
+    void shouldFilterRecentItemsByLinkVisibilityProjection() {
+        LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
+        try {
+            SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
+            store.upsert(item("public-item", "link-public", "Public",
+                "2026-05-21T10:00:00Z"));
+            store.upsert(item("private-item", "link-private", "Private", "2026-05-22T10:00:00Z"));
+            store.upsert(item("orphan-item", "link-missing", "Orphan", "2026-05-23T10:00:00Z"));
+            store.upsertLinkVisibilities(Map.of("link-public", false, "link-private", true));
+
+            LinkFeedItemQuery query = new LinkFeedItemQuery();
+            assertThat(store.listRecent(query))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("orphan-item", "private-item", "public-item");
+
+            query.setVisibilityScope(LinkFeedVisibilityScope.ACTIVE_ONLY);
+            assertThat(store.listRecent(query))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("private-item", "public-item");
+
+            query.setVisibilityScope(LinkFeedVisibilityScope.PUBLIC_ONLY);
+            assertThat(store.listRecent(query))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("public-item");
+
+            store.upsertLinkVisibility("link-public", true);
+            assertThat(store.listRecent(query)).isEmpty();
+
+            store.deleteLinkVisibility("link-private");
+            query.setVisibilityScope(LinkFeedVisibilityScope.ACTIVE_ONLY);
+            assertThat(store.listRecent(query))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("public-item");
         } finally {
             database.destroy();
         }

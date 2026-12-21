@@ -58,6 +58,10 @@ public class Link extends AbstractExtension {
         @Schema(description = "Metadata name of the LinkGroup that this link belongs to.")
         private String groupName;
 
+        @Schema(description = "Whether this link is visible only to users with link view "
+            + "permission.", defaultValue = "false")
+        private Boolean privateLink;
+
         @Schema(description = "RSS or Atom feed tracking settings for this link.")
         private RssSpec rss;
 

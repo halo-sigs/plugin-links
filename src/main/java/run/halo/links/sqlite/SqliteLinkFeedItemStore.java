@@ -24,6 +24,7 @@ import run.halo.links.rss.LinkFeedItem;
 import run.halo.links.rss.LinkFeedItemQuery;
 import run.halo.links.rss.LinkFeedItemSummary;
 import run.halo.links.rss.LinkFeedItemStore;
+import run.halo.links.rss.LinkFeedVisibilityScope;
 
 @Slf4j
 @Component
@@ -58,6 +59,43 @@ public class SqliteLinkFeedItemStore implements LinkFeedItemStore {
     }
 
     @Override
+    public void upsertLinkVisibility(String linkName, boolean isPrivate) {
+        validateLinkName(linkName);
+        database.inTransaction(connection -> {
+            upsertLinkVisibility(connection, linkName, isPrivate);
+            return null;
+        });
+    }
+
+    @Override
+    public void upsertLinkVisibilities(Map<String, Boolean> visibilities) {
+        if (visibilities == null || visibilities.isEmpty()) {
+            return;
+        }
+        visibilities.keySet().forEach(SqliteLinkFeedItemStore::validateLinkName);
+        database.inTransaction(connection -> {
+            for (var entry : visibilities.entrySet()) {
+                upsertLinkVisibility(connection, entry.getKey(),
+                    Boolean.TRUE.equals(entry.getValue()));
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void deleteLinkVisibility(String linkName) {
+        validateLinkName(linkName);
+        database.execute(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM link_feed_visibility WHERE link_name = ?")) {
+                statement.setString(1, linkName);
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
     public List<LinkFeedItem> listRecent(LinkFeedItemQuery query) {
         LinkFeedItemQuery normalized = Optional.ofNullable(query).orElse(new LinkFeedItemQuery());
         int limit = normalized.normalizedFetchLimit();
@@ -68,6 +106,7 @@ public class SqliteLinkFeedItemStore implements LinkFeedItemStore {
             sql.append(" AND link_name = ?");
             params.add(normalized.getLinkName());
         }
+        appendVisibilityFilter(sql, normalized.getVisibilityScope());
         if (normalized.getBeforePublishedAt() != null) {
             String beforePublishedAt = toString(normalized.getBeforePublishedAt());
             if (StringUtils.hasText(normalized.getBeforeId())) {
@@ -454,6 +493,42 @@ public class SqliteLinkFeedItemStore implements LinkFeedItemStore {
         if (value != null) {
             sql.append(" AND ").append(column).append(" = ?");
             params.add(value ? 1 : 0);
+        }
+    }
+
+    private static void appendVisibilityFilter(StringBuilder sql,
+        LinkFeedVisibilityScope visibilityScope) {
+        var scope = Optional.ofNullable(visibilityScope)
+            .orElse(LinkFeedVisibilityScope.ALL);
+        switch (scope) {
+            case ALL -> {
+            }
+            case ACTIVE_ONLY -> sql.append(" AND EXISTS ("
+                + "SELECT 1 FROM link_feed_visibility visibility"
+                + " WHERE visibility.link_name = link_feed_items.link_name)");
+            case PUBLIC_ONLY -> sql.append(" AND EXISTS ("
+                + "SELECT 1 FROM link_feed_visibility visibility"
+                + " WHERE visibility.link_name = link_feed_items.link_name"
+                + " AND visibility.is_private = 0)");
+        }
+    }
+
+    private static void upsertLinkVisibility(Connection connection, String linkName,
+        boolean isPrivate) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+            INSERT INTO link_feed_visibility (link_name, is_private)
+            VALUES (?, ?)
+            ON CONFLICT(link_name) DO UPDATE SET is_private = excluded.is_private
+            """)) {
+            statement.setString(1, linkName);
+            statement.setInt(2, isPrivate ? 1 : 0);
+            statement.executeUpdate();
+        }
+    }
+
+    private static void validateLinkName(String linkName) {
+        if (!StringUtils.hasText(linkName)) {
+            throw new IllegalArgumentException("Link name must not be blank.");
         }
     }
 

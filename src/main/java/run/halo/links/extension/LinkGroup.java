@@ -33,6 +33,10 @@ public class LinkGroup extends AbstractExtension {
         @Schema(description = "Sort order of the link group; lower values appear earlier.")
         private Integer priority;
 
+        @Schema(description = "Whether this link group and its links are visible only to users "
+            + "with link view permission.", defaultValue = "false")
+        private Boolean privateGroup;
+
         @Deprecated(since = "1.2.0", forRemoval = true)
         @Schema(description = "Deprecated names of links below this group; use Link.spec.groupName instead.")
         @ArraySchema(arraySchema = @Schema(description = "Deprecated links of this group."),
