@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { GroupFormState } from "@/types";
-import { nextTick, ref } from "vue";
+import { ref } from "vue";
 
 defineProps<{
   name?: string;
@@ -14,8 +14,7 @@ const emit = defineEmits<{
 const annotationsForm = ref();
 
 async function onSubmit(data: GroupFormState) {
-  annotationsForm.value?.handleSubmit();
-  await nextTick();
+  await annotationsForm.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } = annotationsForm.value || {};
   if (customFormInvalid || specFormInvalid) {
