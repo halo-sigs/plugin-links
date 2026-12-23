@@ -5,7 +5,7 @@ import { useLinkGroupFetch } from "@/composables/use-group-fetch";
 import type { LinkFormState } from "@/types";
 import { applyLinkCommentExtraction } from "@/utils/link-comment-extraction";
 import { Toast, VButton, VLoading } from "@halo-dev/components";
-import { computed, nextTick, onMounted, ref, shallowRef, toRaw } from "vue";
+import { computed, onMounted, ref, shallowRef, toRaw } from "vue";
 import MdiWebRefresh from "~icons/mdi/web-refresh";
 import Rss2FillIcon from "~icons/mingcute/rss-2-fill";
 import RiAddLine from "~icons/ri/add-line";
@@ -204,8 +204,7 @@ function verificationSpec(backlinkScanUrl: string) {
 }
 
 async function onSubmit() {
-  annotationsForm.value?.handleSubmit();
-  await nextTick();
+  await annotationsForm.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } = annotationsForm.value || {};
   if (customFormInvalid || specFormInvalid) {
