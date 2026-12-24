@@ -33,7 +33,7 @@ import run.halo.links.rss.LinkFeedStorageUnavailableException;
 @Component
 public class LinksSqliteDatabase implements DisposableBean, LinkFeedStorageMaintenance {
 
-    static final int SCHEMA_VERSION = 1;
+    static final int SCHEMA_VERSION = 2;
     static final String MIGRATION_METADATA_KEY = "nitrite_migration_complete";
     private static final int BUSY_TIMEOUT_MILLIS = 5_000;
     private static final int MAX_BUSY_RETRIES = 2;
@@ -249,6 +249,12 @@ public class LinksSqliteDatabase implements DisposableBean, LinkFeedStorageMaint
                 CREATE TABLE IF NOT EXISTS storage_metadata (
                   key TEXT PRIMARY KEY,
                   value TEXT NOT NULL
+                )
+                """);
+            statement.execute("""
+                CREATE TABLE IF NOT EXISTS link_feed_visibility (
+                  link_name TEXT PRIMARY KEY,
+                  is_private INTEGER NOT NULL DEFAULT 0 CHECK (is_private IN (0, 1))
                 )
                 """);
             statement.execute("""

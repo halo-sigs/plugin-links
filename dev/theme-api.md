@@ -354,6 +354,8 @@ Finder API 由两个独立对象提供，可在主题模板的任意位置使用
 
 两个对象都有 `groupBy` 方法，但参数和返回值不同，请按下面各自的说明使用。
 
+可见性规则对两个 Finder 以及 `/links` 路由一致：具有“链接查看”权限（`role-template-link-view`，包括通过角色依赖继承该权限的用户）以及超级管理员可以查看私有链接、私有分组和对应 RSS 数据；其他访问者不会看到这些数据，包括私有链接的 RSS 条目。`linkFeedFinder` 的公开查询开关仍需要单独开启。
+
 ### linkFinder
 
 `linkFinder` 对应当前实现中的 `@Finder("linkFinder")`，用于查询链接本身。

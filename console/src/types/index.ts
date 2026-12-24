@@ -6,6 +6,7 @@ export interface LinkFormState {
   logo?: string;
   description?: string;
   groupName?: string;
+  privateLink?: boolean;
   rss?: RssSpec;
   verification?: VerificationSpec;
   annotations?: Record<string, string>;
@@ -13,5 +14,6 @@ export interface LinkFormState {
 
 export interface GroupFormState {
   displayName: string;
+  privateGroup?: boolean;
   annotations?: Record<string, string>;
 }

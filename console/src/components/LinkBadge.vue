@@ -194,7 +194,10 @@ const statusItems = computed<LinkBadgeStatusItem[]>(() => {
   return items;
 });
 
-const showStatusDock = computed(() => !props.selectMode && !props.sortMode && statusItems.value.length > 0);
+const isPrivate = computed(() => Boolean(props.link.spec?.privateLink));
+const showStatusDock = computed(
+  () => !props.selectMode && !props.sortMode && (statusItems.value.length > 0 || isPrivate.value),
+);
 const showExternalLink = computed(() => !props.selectMode && !props.sortMode && !!linkUrl.value);
 
 function rssFeedUrls(link: Link) {
@@ -319,6 +322,16 @@ function invalidateLinkQueries() {
     </div>
 
     <div v-if="showStatusDock" class=":uno: link-badge__status-dock" aria-label="链接状态">
+      <VTag
+        v-if="isPrivate"
+        color="neutral"
+        variant="soft"
+        size="xs"
+        title="此链接为私有，仅具有链接查看权限的用户可见"
+        aria-label="此链接为私有"
+      >
+        私有
+      </VTag>
       <VTag
         v-for="item in statusItems"
         :key="item.key"

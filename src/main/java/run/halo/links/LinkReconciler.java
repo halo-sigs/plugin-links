@@ -1,6 +1,7 @@
 package run.halo.links;
 
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import run.halo.app.extension.ExtensionClient;
@@ -9,6 +10,7 @@ import run.halo.app.extension.controller.Controller;
 import run.halo.app.extension.controller.ControllerBuilder;
 import run.halo.app.extension.controller.Reconciler;
 import run.halo.links.extension.Link;
+import run.halo.links.extension.LinkGroup;
 import run.halo.links.rss.LinkFeedItemStore;
 import run.halo.links.rss.LinkFeedOperationCoordinator;
 
@@ -49,11 +51,13 @@ public class LinkReconciler implements Reconciler<Reconciler.Request> {
             }
             if (ExtensionUtil.isDeleted(link)) {
                 itemStore.deleteByLinkName(request.name());
+                itemStore.deleteLinkVisibility(request.name());
                 if (ExtensionUtil.removeFinalizers(metadata, Set.of(FINALIZER))) {
                     client.update(link);
                 }
                 return;
             }
+            itemStore.upsertLinkVisibility(request.name(), isPrivate(link));
             if (ExtensionUtil.addFinalizers(metadata, Set.of(FINALIZER))) {
                 client.update(link);
                 return;
@@ -67,6 +71,24 @@ public class LinkReconciler implements Reconciler<Reconciler.Request> {
             }
         });
         return Result.doNotRetry();
+    }
+
+    private boolean isPrivate(Link link) {
+        var spec = link.getSpec();
+        if (spec == null) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(spec.getPrivateLink())) {
+            return true;
+        }
+        if (StringUtils.isBlank(spec.getGroupName())) {
+            return false;
+        }
+        return client.fetch(LinkGroup.class, spec.getGroupName())
+            .filter(group -> !ExtensionUtil.isDeleted(group))
+            .map(group -> group.getSpec() != null
+                && Boolean.TRUE.equals(group.getSpec().getPrivateGroup()))
+            .orElse(false);
     }
 
     private static boolean isRssEnabled(Link link) {

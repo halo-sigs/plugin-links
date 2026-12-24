@@ -7,6 +7,7 @@ import {
   matchesLinkVerificationStatusFilter,
   type LinkVerificationStatusFilter,
 } from "@/composables/link-verification-status";
+import { filterGroupsByVisibility, type LinkVisibilityFilter } from "@/composables/link-visibility";
 import { useLinkApplications } from "@/composables/use-link-application";
 import { useLinksFetch, type GroupWithLinks } from "@/composables/use-link-fetch";
 import { isCommentRecognitionUnavailable } from "@/utils/link-application-origin";
@@ -60,9 +61,17 @@ const linkApplicationDetailVisible = ref(false);
 const selectedApplication = ref<LinkApplication | undefined>(undefined);
 const isVerifyingAllLinks = shallowRef(false);
 const selectedStatusFilter = shallowRef<LinkVerificationStatusFilter>("all");
+const selectedVisibilityFilter = shallowRef<LinkVisibilityFilter>("all");
 
 const pendingCount = computed(() => pendingApplicationsPage.value?.total ?? 0);
 const recognitionUnavailable = computed(() => isCommentRecognitionUnavailable(aiStatus.value));
+
+const filteredGroups = computed(() =>
+  filterGroupsByVisibility(
+    filterGroupsByStatus(data.value || [], selectedStatusFilter.value),
+    selectedVisibilityFilter.value,
+  ),
+);
 
 function openLinkApplicationList(initialStatus = "") {
   linkApplicationInitialStatus.value = initialStatus;
@@ -75,7 +84,11 @@ const statusFilterOptions: Array<{ label: string; value: LinkVerificationStatusF
   { label: "没有反链的链接", value: "backlink-missing" },
 ];
 
-const filteredGroups = computed(() => filterGroupsByStatus(data.value || [], selectedStatusFilter.value));
+const visibilityFilterOptions: Array<{ label: string; value: LinkVisibilityFilter }> = [
+  { label: "全部", value: "all" },
+  { label: "公开", value: "public" },
+  { label: "私有", value: "private" },
+];
 
 function handleVerifyAllLinks() {
   if (isVerifyingAllLinks.value) {
@@ -172,11 +185,18 @@ function filterGroupsByStatus(groups: GroupWithLinks[], filter: LinkVerification
             </VButton>
           </VSpace>
 
-          <div class=":uno: flex items-center gap-2">
+          <div class=":uno: flex gap-2 items-center">
             <VFilterDropdown
               v-model="selectedStatusFilter"
               label="状态"
               :options="statusFilterOptions"
+              :deselectable="false"
+            />
+
+            <VFilterDropdown
+              v-model="selectedVisibilityFilter"
+              label="可见性"
+              :options="visibilityFilterOptions"
               :deselectable="false"
             />
 

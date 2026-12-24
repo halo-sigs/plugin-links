@@ -24,7 +24,7 @@ public class LinkFeedGroupVo implements ExtensionVoOperator {
     public static LinkFeedGroupVo from(LinkGroup linkGroup) {
         return LinkFeedGroupVo.builder()
             .metadata(linkGroup.getMetadata())
-            .spec(linkGroup.getSpec())
+            .spec(LinkGroupVo.publicSpec(linkGroup.getSpec()))
             .links(List.of())
             .build();
     }

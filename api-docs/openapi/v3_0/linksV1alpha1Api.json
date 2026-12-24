@@ -2,11 +2,11 @@
   "openapi" : "3.0.1",
   "info" : {
     "title" : "Halo",
-    "version" : "2.25.2"
+    "version" : "2.28.0"
   },
   "servers" : [ {
-    "url" : "http://localhost:8091",
-    "description" : "Generated server url"
+    "description" : "Generated server url",
+    "url" : "http://localhost:8091"
   } ],
   "security" : [ {
     "basicAuth" : [ ],
@@ -184,6 +184,14 @@
             "type" : "integer",
             "format" : "int32"
           }
+        }, {
+          "description" : "BCP 47 content language tag.",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "default" : {
@@ -204,6 +212,15 @@
       "get" : {
         "description" : "List public link groups for themes, sorted by group priority.",
         "operationId" : "queryLinkGroups",
+        "parameters" : [ {
+          "description" : "BCP 47 content language tag.",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "default" : {
             "content" : {
@@ -276,6 +293,14 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "description" : "BCP 47 content language tag.",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "default" : {
@@ -296,6 +321,15 @@
       "get" : {
         "description" : "Return the total number of non-deleted links.",
         "operationId" : "queryLinkCount",
+        "parameters" : [ {
+          "description" : "BCP 47 content language tag.",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "default" : {
             "content" : {
@@ -324,6 +358,14 @@
           "schema" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }, {
+          "description" : "BCP 47 content language tag.",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -1717,11 +1759,12 @@
     "schemas" : {
       "AccessStatus" : {
         "type" : "object",
+        "description" : "Observed reachability state.",
         "properties" : {
           "checkedAt" : {
             "type" : "string",
-            "description" : "Last time reachability was checked.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time reachability was checked."
           },
           "error" : {
             "type" : "string",
@@ -1738,14 +1781,12 @@
           },
           "statusCode" : {
             "type" : "integer",
-            "description" : "Final HTTP response status code.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Final HTTP response status code."
           }
-        },
-        "description" : "Observed reachability state."
+        }
       },
       "AddOperation" : {
-        "required" : [ "op", "path", "value" ],
         "type" : "object",
         "properties" : {
           "op" : {
@@ -1753,19 +1794,20 @@
             "enum" : [ "add" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           },
           "value" : {
             "description" : "Value can be any JSON value"
           }
-        }
+        },
+        "required" : [ "op", "path", "value" ]
       },
       "Approval" : {
-        "required" : [ "linkName", "request" ],
         "type" : "object",
+        "description" : "Frozen state of an application approval.",
         "properties" : {
           "linkName" : {
             "type" : "string",
@@ -1775,11 +1817,11 @@
             "$ref" : "#/components/schemas/ApprovalRequest"
           }
         },
-        "description" : "Frozen state of an application approval."
+        "required" : [ "linkName", "request" ]
       },
       "ApprovalRequest" : {
-        "required" : [ "displayName", "url" ],
         "type" : "object",
+        "description" : "Normalized Link fields used by a resumable approval.",
         "properties" : {
           "backlink" : {
             "type" : "string",
@@ -1797,9 +1839,9 @@
             "type" : "array",
             "description" : "Approved RSS or Atom feed URLs.",
             "items" : {
-              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$",
               "type" : "string",
-              "format" : "uri"
+              "format" : "uri",
+              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$"
             }
           },
           "groupName" : {
@@ -1815,7 +1857,7 @@
             "description" : "Approved absolute Link URL."
           }
         },
-        "description" : "Normalized Link fields used by a resumable approval."
+        "required" : [ "displayName", "url" ]
       },
       "ApproveRequest" : {
         "type" : "object",
@@ -1848,11 +1890,12 @@
       },
       "BacklinkStatus" : {
         "type" : "object",
+        "description" : "Observed reciprocal-link state.",
         "properties" : {
           "checkedAt" : {
             "type" : "string",
-            "description" : "Last time reciprocal-link status was checked.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time reciprocal-link status was checked."
           },
           "error" : {
             "type" : "string",
@@ -1875,41 +1918,40 @@
             "type" : "string",
             "description" : "Halo external URL used as the reciprocal-link target."
           }
-        },
-        "description" : "Observed reciprocal-link state."
+        }
       },
       "CommentOrigin" : {
-        "required" : [ "name" ],
         "type" : "object",
+        "description" : "Reference to the source Comment.",
         "properties" : {
           "name" : {
             "type" : "string",
             "description" : "Metadata name of the source Comment."
           }
         },
-        "description" : "Reference to the source Comment."
+        "required" : [ "name" ]
       },
       "CopyOperation" : {
-        "required" : [ "op", "from", "path" ],
         "type" : "object",
         "properties" : {
           "from" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           },
           "op" : {
             "type" : "string",
             "enum" : [ "copy" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           }
-        }
+        },
+        "required" : [ "from", "op", "path" ]
       },
       "FeedResult" : {
         "type" : "object",
@@ -1948,8 +1990,6 @@
         }
       },
       "JsonPatch" : {
-        "minItems" : 1,
-        "uniqueItems" : true,
         "type" : "array",
         "description" : "JSON schema for JSONPatch operations",
         "items" : {
@@ -1966,11 +2006,13 @@
           }, {
             "$ref" : "#/components/schemas/CopyOperation"
           } ]
-        }
+        },
+        "minItems" : 1,
+        "uniqueItems" : true
       },
       "Link" : {
-        "required" : [ "apiVersion", "kind", "metadata", "spec" ],
         "type" : "object",
+        "description" : "Link extension that represents one website entry displayed by the Links plugin.",
         "properties" : {
           "apiVersion" : {
             "type" : "string"
@@ -1988,7 +2030,7 @@
             "$ref" : "#/components/schemas/LinkStatus"
           }
         },
-        "description" : "Link extension that represents one website entry displayed by the Links plugin."
+        "required" : [ "apiVersion", "kind", "metadata", "spec" ]
       },
       "LinkAiFeatureStatus" : {
         "type" : "object",
@@ -2032,8 +2074,8 @@
         }
       },
       "LinkApplication" : {
-        "required" : [ "apiVersion", "kind", "metadata", "spec" ],
         "type" : "object",
+        "description" : "Link application extension that represents a pending link submission.",
         "properties" : {
           "apiVersion" : {
             "type" : "string"
@@ -2048,11 +2090,11 @@
             "$ref" : "#/components/schemas/LinkApplicationSpec"
           }
         },
-        "description" : "Link application extension that represents a pending link submission."
+        "required" : [ "apiVersion", "kind", "metadata", "spec" ]
       },
       "LinkApplicationCaptchaResponse" : {
-        "required" : [ "challengeId", "expiresInSeconds", "image" ],
         "type" : "object",
+        "description" : "Explicit CAPTCHA challenge for cookie-free clients.",
         "properties" : {
           "challengeId" : {
             "type" : "string",
@@ -2060,8 +2102,8 @@
           },
           "expiresInSeconds" : {
             "type" : "integer",
-            "description" : "Challenge lifetime in seconds.",
             "format" : "int64",
+            "description" : "Challenge lifetime in seconds.",
             "example" : 300
           },
           "image" : {
@@ -2070,10 +2112,11 @@
             "example" : "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA"
           }
         },
-        "description" : "Explicit CAPTCHA challenge for cookie-free clients."
+        "required" : [ "challengeId", "expiresInSeconds", "image" ]
       },
       "LinkApplicationCleanupResult" : {
         "type" : "object",
+        "description" : "Result of cleaning all LinkApplications matching the supplied filters.",
         "properties" : {
           "deleted" : {
             "type" : "integer",
@@ -2091,12 +2134,11 @@
             "type" : "integer",
             "format" : "int64"
           }
-        },
-        "description" : "Result of cleaning all LinkApplications matching the supplied filters."
+        }
       },
       "LinkApplicationCreatedResponse" : {
-        "required" : [ "id", "status" ],
         "type" : "object",
+        "description" : "Minimal reference to a newly created link application.",
         "properties" : {
           "id" : {
             "type" : "string",
@@ -2108,10 +2150,9 @@
             "enum" : [ "PENDING" ]
           }
         },
-        "description" : "Minimal reference to a newly created link application."
+        "required" : [ "id", "status" ]
       },
       "LinkApplicationList" : {
-        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ],
         "type" : "object",
         "properties" : {
           "first" : {
@@ -2120,7 +2161,7 @@
           },
           "hasNext" : {
             "type" : "boolean",
-            "description" : "Indicates whether current page has previous page."
+            "description" : "Indicates whether current page has next page."
           },
           "hasPrevious" : {
             "type" : "boolean",
@@ -2139,29 +2180,30 @@
           },
           "page" : {
             "type" : "integer",
-            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination."
           },
           "size" : {
             "type" : "integer",
-            "description" : "Size of each page. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Size of each page. If not set or equal to 0, it means no pagination."
           },
           "total" : {
             "type" : "integer",
-            "description" : "Total elements.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Total elements."
           },
           "totalPages" : {
             "type" : "integer",
-            "description" : "Indicates total pages.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Indicates total pages."
           }
-        }
+        },
+        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ]
       },
       "LinkApplicationOriginComment" : {
-        "required" : [ "approved", "hidden" ],
         "type" : "object",
+        "description" : "Minimal source Comment context for one LinkApplication.",
         "properties" : {
           "approved" : {
             "type" : "boolean"
@@ -2186,10 +2228,11 @@
             "$ref" : "#/components/schemas/Ref"
           }
         },
-        "description" : "Minimal source Comment context for one LinkApplication."
+        "required" : [ "approved", "hidden" ]
       },
       "LinkApplicationOriginSubject" : {
         "type" : "object",
+        "description" : "Resolved display information for a source Comment subject.",
         "properties" : {
           "kindName" : {
             "type" : "string"
@@ -2200,12 +2243,11 @@
           "url" : {
             "type" : "string"
           }
-        },
-        "description" : "Resolved display information for a source Comment subject."
+        }
       },
       "LinkApplicationProblemResponse" : {
-        "required" : [ "detail", "instance", "requestId", "status", "timestamp", "title", "type" ],
         "type" : "object",
+        "description" : "Halo Problem Details response for public link application operations.",
         "properties" : {
           "detail" : {
             "type" : "string",
@@ -2221,8 +2263,8 @@
           },
           "instance" : {
             "type" : "string",
-            "description" : "Request URI.",
-            "format" : "uri"
+            "format" : "uri",
+            "description" : "Request URI."
           },
           "requestId" : {
             "type" : "string",
@@ -2230,18 +2272,18 @@
           },
           "retryAfterSeconds" : {
             "type" : "integer",
-            "description" : "Positive retry delay for rate-limited requests.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Positive retry delay for rate-limited requests."
           },
           "status" : {
             "type" : "integer",
-            "description" : "HTTP status code.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "HTTP status code."
           },
           "timestamp" : {
             "type" : "string",
-            "description" : "Problem creation time.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Problem creation time."
           },
           "title" : {
             "type" : "string",
@@ -2249,15 +2291,15 @@
           },
           "type" : {
             "type" : "string",
-            "description" : "Stable machine-readable problem type.",
-            "format" : "uri"
+            "format" : "uri",
+            "description" : "Stable machine-readable problem type."
           }
         },
-        "description" : "Halo Problem Details response for public link application operations."
+        "required" : [ "detail", "instance", "requestId", "status", "timestamp", "title", "type" ]
       },
       "LinkApplicationRestRequest" : {
-        "required" : [ "captchaCode", "challengeId", "displayName", "url" ],
         "type" : "object",
+        "description" : "Cookie-free link application request.",
         "properties" : {
           "backlink" : {
             "type" : "string",
@@ -2289,11 +2331,11 @@
           "feedUrls" : {
             "type" : "array",
             "description" : "Optional RSS or Atom feed URLs.",
-            "nullable" : true,
             "items" : {
               "type" : "string",
               "format" : "uri"
-            }
+            },
+            "nullable" : true
           },
           "logo" : {
             "type" : "string",
@@ -2305,20 +2347,20 @@
             "description" : "Absolute HTTP or HTTPS URL of the site."
           }
         },
-        "description" : "Cookie-free link application request."
+        "required" : [ "captchaCode", "challengeId", "displayName", "url" ]
       },
       "LinkApplicationSpec" : {
-        "required" : [ "displayName", "origin", "status", "url" ],
         "type" : "object",
+        "description" : "Configurable fields of a link application.",
         "properties" : {
           "approval" : {
             "$ref" : "#/components/schemas/Approval"
           },
           "backlink" : {
-            "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$",
             "type" : "string",
+            "format" : "uri",
             "description" : "Absolute URL of the backlink page on the applicant's site.",
-            "format" : "uri"
+            "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$"
           },
           "description" : {
             "type" : "string",
@@ -2336,9 +2378,9 @@
             "type" : "array",
             "description" : "RSS or Atom feed URLs of the applicant's site.",
             "items" : {
-              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$",
               "type" : "string",
-              "format" : "uri"
+              "format" : "uri",
+              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$"
             }
           },
           "logo" : {
@@ -2358,18 +2400,18 @@
             "description" : "Absolute URL that the link points to."
           }
         },
-        "description" : "Configurable fields of a link application."
+        "required" : [ "displayName", "origin", "status", "url" ]
       },
       "LinkCommentExtractionRequest" : {
-        "required" : [ "content" ],
         "type" : "object",
+        "description" : "Request body for extracting friend-link information from a comment using AI.",
         "properties" : {
           "content" : {
             "type" : "string",
             "description" : "Comment content to analyze"
           }
         },
-        "description" : "Request body for extracting friend-link information from a comment using AI."
+        "required" : [ "content" ]
       },
       "LinkCommentExtractionResult" : {
         "type" : "object",
@@ -2405,8 +2447,8 @@
           },
           "creationTime" : {
             "type" : "string",
-            "description" : "Comment creation time",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Comment creation time"
           },
           "name" : {
             "type" : "string",
@@ -2428,6 +2470,7 @@
       },
       "LinkDetailDTO" : {
         "type" : "object",
+        "description" : "Metadata discovered from a remote website URL.",
         "properties" : {
           "description" : {
             "type" : "string",
@@ -2446,7 +2489,7 @@
             "description" : "Title discovered from the website document."
           }
         },
-        "description" : "Metadata discovered from a remote website URL."
+        "required" : [ "title" ]
       },
       "LinkFeedCleanupResult" : {
         "type" : "object",
@@ -2469,7 +2512,6 @@
         }
       },
       "LinkFeedHiddenStateRequest" : {
-        "required" : [ "hidden", "ids" ],
         "type" : "object",
         "properties" : {
           "hidden" : {
@@ -2484,20 +2526,21 @@
               "description" : "Stable cached feed item IDs to update."
             }
           }
-        }
+        },
+        "required" : [ "hidden", "ids" ]
       },
       "LinkFeedHiddenStateResult" : {
         "type" : "object",
         "properties" : {
           "requestedCount" : {
             "type" : "integer",
-            "description" : "Number of distinct requested item IDs.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of distinct requested item IDs."
           },
           "updatedCount" : {
             "type" : "integer",
-            "description" : "Number of existing items whose hidden state changed.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of existing items whose hidden state changed."
           }
         }
       },
@@ -2603,28 +2646,29 @@
         }
       },
       "LinkFeedItemSummary" : {
-        "required" : [ "favoriteCount", "hiddenCount", "readLaterCount" ],
         "type" : "object",
         "properties" : {
           "favoriteCount" : {
             "type" : "integer",
-            "description" : "Number of cached RSS or Atom feed items where hidden = 0 and favorite = 1.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of cached RSS or Atom feed items where hidden = 0 and favorite = 1."
           },
           "hiddenCount" : {
             "type" : "integer",
-            "description" : "Number of all cached RSS or Atom feed items where hidden = 1.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of all cached RSS or Atom feed items where hidden = 1."
           },
           "readLaterCount" : {
             "type" : "integer",
-            "description" : "Number of cached RSS or Atom feed items where hidden = 0 and read_later = 1.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of cached RSS or Atom feed items where hidden = 0 and read_later = 1."
           }
-        }
+        },
+        "required" : [ "favoriteCount", "hiddenCount", "readLaterCount" ]
       },
       "LinkFeedItemVo" : {
         "type" : "object",
+        "description" : "Public view of a link feed returned by theme-facing APIs and finder APIs.",
         "properties" : {
           "author" : {
             "type" : "string"
@@ -2662,8 +2706,7 @@
           "url" : {
             "type" : "string"
           }
-        },
-        "description" : "Public view of a link feed returned by theme-facing APIs and finder APIs."
+        }
       },
       "LinkFeedMarkReadResult" : {
         "type" : "object",
@@ -2724,8 +2767,8 @@
         }
       },
       "LinkGroup" : {
-        "required" : [ "apiVersion", "kind", "metadata", "spec" ],
         "type" : "object",
+        "description" : "Link group extension that groups links for display and sorting.",
         "properties" : {
           "apiVersion" : {
             "type" : "string"
@@ -2740,10 +2783,9 @@
             "$ref" : "#/components/schemas/LinkGroupSpec"
           }
         },
-        "description" : "Link group extension that groups links for display and sorting."
+        "required" : [ "apiVersion", "kind", "metadata", "spec" ]
       },
       "LinkGroupList" : {
-        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ],
         "type" : "object",
         "properties" : {
           "first" : {
@@ -2752,7 +2794,7 @@
           },
           "hasNext" : {
             "type" : "boolean",
-            "description" : "Indicates whether current page has previous page."
+            "description" : "Indicates whether current page has next page."
           },
           "hasPrevious" : {
             "type" : "boolean",
@@ -2771,29 +2813,30 @@
           },
           "page" : {
             "type" : "integer",
-            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination."
           },
           "size" : {
             "type" : "integer",
-            "description" : "Size of each page. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Size of each page. If not set or equal to 0, it means no pagination."
           },
           "total" : {
             "type" : "integer",
-            "description" : "Total elements.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Total elements."
           },
           "totalPages" : {
             "type" : "integer",
-            "description" : "Indicates total pages.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Indicates total pages."
           }
-        }
+        },
+        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ]
       },
       "LinkGroupSpec" : {
-        "required" : [ "displayName" ],
         "type" : "object",
+        "description" : "Configurable fields of a link group.",
         "properties" : {
           "displayName" : {
             "type" : "string",
@@ -2801,24 +2844,31 @@
           },
           "links" : {
             "type" : "array",
-            "description" : "Deprecated names of links below this group; use Link.spec.groupName instead.",
             "deprecated" : true,
+            "description" : "Deprecated names of links below this group; use Link.spec.groupName instead.",
             "items" : {
               "type" : "string",
-              "description" : "Deprecated names of links below this group; use Link.spec.groupName instead.",
-              "deprecated" : true
-            }
+              "deprecated" : true,
+              "description" : "Deprecated names of links below this group; use Link.spec.groupName instead."
+            },
+            "uniqueItems" : true
           },
           "priority" : {
             "type" : "integer",
-            "description" : "Sort order of the link group; lower values appear earlier.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Sort order of the link group; lower values appear earlier."
+          },
+          "privateGroup" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "Whether this link group and its links are visible only to users with link view permission."
           }
         },
-        "description" : "Configurable fields of a link group."
+        "required" : [ "displayName" ]
       },
       "LinkGroupVo" : {
         "type" : "object",
+        "description" : "Public view of a link group returned by theme-facing APIs and finder APIs.",
         "properties" : {
           "links" : {
             "type" : "array",
@@ -2833,11 +2883,9 @@
           "spec" : {
             "$ref" : "#/components/schemas/LinkGroupSpec"
           }
-        },
-        "description" : "Public view of a link group returned by theme-facing APIs and finder APIs."
+        }
       },
       "LinkList" : {
-        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ],
         "type" : "object",
         "properties" : {
           "first" : {
@@ -2846,7 +2894,7 @@
           },
           "hasNext" : {
             "type" : "boolean",
-            "description" : "Indicates whether current page has previous page."
+            "description" : "Indicates whether current page has next page."
           },
           "hasPrevious" : {
             "type" : "boolean",
@@ -2865,29 +2913,30 @@
           },
           "page" : {
             "type" : "integer",
-            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination."
           },
           "size" : {
             "type" : "integer",
-            "description" : "Size of each page. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Size of each page. If not set or equal to 0, it means no pagination."
           },
           "total" : {
             "type" : "integer",
-            "description" : "Total elements.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Total elements."
           },
           "totalPages" : {
             "type" : "integer",
-            "description" : "Indicates total pages.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Indicates total pages."
           }
-        }
+        },
+        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ]
       },
       "LinkSpec" : {
-        "required" : [ "displayName", "url" ],
         "type" : "object",
+        "description" : "Configurable fields of a link.",
         "properties" : {
           "description" : {
             "type" : "string",
@@ -2907,8 +2956,13 @@
           },
           "priority" : {
             "type" : "integer",
-            "description" : "Sort order of the link; lower values appear earlier.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Sort order of the link; lower values appear earlier."
+          },
+          "privateLink" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "Whether this link is visible only to users with link view permission."
           },
           "rss" : {
             "$ref" : "#/components/schemas/RssSpec"
@@ -2921,10 +2975,11 @@
             "$ref" : "#/components/schemas/VerificationSpec"
           }
         },
-        "description" : "Configurable fields of a link."
+        "required" : [ "displayName", "url" ]
       },
       "LinkStatus" : {
         "type" : "object",
+        "description" : "Observed state of a link.",
         "properties" : {
           "rss" : {
             "$ref" : "#/components/schemas/RssStatus"
@@ -2932,11 +2987,11 @@
           "verification" : {
             "$ref" : "#/components/schemas/VerificationStatus"
           }
-        },
-        "description" : "Observed state of a link."
+        }
       },
       "LinkVerificationRequest" : {
         "type" : "object",
+        "description" : "Request body for triggering link verification.",
         "properties" : {
           "groupName" : {
             "type" : "string",
@@ -2950,16 +3005,16 @@
               "description" : "Metadata names of links to verify. Takes precedence over groupName."
             }
           }
-        },
-        "description" : "Request body for triggering link verification."
+        }
       },
       "LinkVerificationTriggerResult" : {
         "type" : "object",
+        "description" : "Result returned after link verification work is accepted.",
         "properties" : {
           "acceptedCount" : {
             "type" : "integer",
-            "description" : "Number of links accepted for background verification.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Number of links accepted for background verification."
           },
           "acceptedNames" : {
             "type" : "array",
@@ -2971,8 +3026,8 @@
           },
           "alreadyRunningCount" : {
             "type" : "integer",
-            "description" : "Number of requested links already running verification.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Number of requested links already running verification."
           },
           "alreadyRunningNames" : {
             "type" : "array",
@@ -2984,8 +3039,8 @@
           },
           "skippedCount" : {
             "type" : "integer",
-            "description" : "Number of requested links skipped because they could not be resolved.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Number of requested links skipped because they could not be resolved."
           },
           "skippedNames" : {
             "type" : "array",
@@ -2995,11 +3050,11 @@
               "description" : "Requested link names skipped because they could not be resolved."
             }
           }
-        },
-        "description" : "Result returned after link verification work is accepted."
+        }
       },
       "LinkVo" : {
         "type" : "object",
+        "description" : "Public view of a link returned by theme-facing APIs and finder APIs.",
         "properties" : {
           "metadata" : {
             "$ref" : "#/components/schemas/Metadata"
@@ -3010,11 +3065,9 @@
           "status" : {
             "$ref" : "#/components/schemas/LinkStatus"
           }
-        },
-        "description" : "Public view of a link returned by theme-facing APIs and finder APIs."
+        }
       },
       "LinkVoList" : {
-        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ],
         "type" : "object",
         "properties" : {
           "first" : {
@@ -3023,7 +3076,7 @@
           },
           "hasNext" : {
             "type" : "boolean",
-            "description" : "Indicates whether current page has previous page."
+            "description" : "Indicates whether current page has next page."
           },
           "hasPrevious" : {
             "type" : "boolean",
@@ -3042,29 +3095,30 @@
           },
           "page" : {
             "type" : "integer",
-            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Page number, starts from 1. If not set or equal to 0, it means no pagination."
           },
           "size" : {
             "type" : "integer",
-            "description" : "Size of each page. If not set or equal to 0, it means no pagination.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Size of each page. If not set or equal to 0, it means no pagination."
           },
           "total" : {
             "type" : "integer",
-            "description" : "Total elements.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Total elements."
           },
           "totalPages" : {
             "type" : "integer",
-            "description" : "Indicates total pages.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Indicates total pages."
           }
-        }
+        },
+        "required" : [ "first", "hasNext", "hasPrevious", "items", "last", "page", "size", "total", "totalPages" ]
       },
       "Metadata" : {
-        "required" : [ "name" ],
         "type" : "object",
+        "description" : "Metadata of Extension.",
         "properties" : {
           "annotations" : {
             "type" : "object",
@@ -3075,24 +3129,24 @@
           },
           "creationTimestamp" : {
             "type" : "string",
-            "description" : "Creation timestamp of the Extension.",
             "format" : "date-time",
+            "description" : "Creation timestamp of the Extension.",
             "nullable" : true
           },
           "deletionTimestamp" : {
             "type" : "string",
-            "description" : "Deletion timestamp of the Extension.",
             "format" : "date-time",
+            "description" : "Deletion timestamp of the Extension.",
             "nullable" : true
           },
           "finalizers" : {
-            "uniqueItems" : true,
             "type" : "array",
-            "nullable" : true,
             "items" : {
               "type" : "string",
               "nullable" : true
-            }
+            },
+            "nullable" : true,
+            "uniqueItems" : true
           },
           "generateName" : {
             "type" : "string",
@@ -3111,38 +3165,38 @@
           },
           "version" : {
             "type" : "integer",
-            "description" : "Current version of the Extension. It will be bumped up every update.",
             "format" : "int64",
+            "description" : "Current version of the Extension. It will be bumped up every update.",
             "nullable" : true
           }
         },
-        "description" : "Metadata of Extension."
+        "required" : [ "name" ]
       },
       "MoveOperation" : {
-        "required" : [ "op", "from", "path" ],
         "type" : "object",
         "properties" : {
           "from" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           },
           "op" : {
             "type" : "string",
             "enum" : [ "move" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           }
-        }
+        },
+        "required" : [ "from", "op", "path" ]
       },
       "Origin" : {
-        "required" : [ "type" ],
         "type" : "object",
+        "description" : "Origin of a link application.",
         "properties" : {
           "comment" : {
             "$ref" : "#/components/schemas/CommentOrigin"
@@ -3153,11 +3207,11 @@
             "enum" : [ "FORM", "COMMENT" ]
           }
         },
-        "description" : "Origin of a link application."
+        "required" : [ "type" ]
       },
       "Ref" : {
-        "required" : [ "group", "kind", "name" ],
         "type" : "object",
+        "description" : "Extension reference object. The name is mandatory",
         "properties" : {
           "group" : {
             "type" : "string",
@@ -3176,10 +3230,9 @@
             "description" : "Extension version"
           }
         },
-        "description" : "Extension reference object. The name is mandatory"
+        "required" : [ "group", "kind", "name" ]
       },
       "RemoveOperation" : {
-        "required" : [ "op", "path" ],
         "type" : "object",
         "properties" : {
           "op" : {
@@ -3187,15 +3240,15 @@
             "enum" : [ "remove" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           }
-        }
+        },
+        "required" : [ "op", "path" ]
       },
       "ReplaceOperation" : {
-        "required" : [ "op", "path", "value" ],
         "type" : "object",
         "properties" : {
           "op" : {
@@ -3203,18 +3256,20 @@
             "enum" : [ "replace" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           },
           "value" : {
             "description" : "Value can be any JSON value"
           }
-        }
+        },
+        "required" : [ "op", "path", "value" ]
       },
       "RssFeedStatus" : {
         "type" : "object",
+        "description" : "Observed RSS or Atom refresh state for one configured feed URL.",
         "properties" : {
           "etag" : {
             "type" : "string",
@@ -3222,13 +3277,13 @@
           },
           "failureCount" : {
             "type" : "integer",
-            "description" : "Number of consecutive refresh failures for this feed URL.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Number of consecutive refresh failures for this feed URL."
           },
           "itemCount" : {
             "type" : "integer",
-            "description" : "Number of cached feed items for this feed URL.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of cached feed items for this feed URL."
           },
           "lastError" : {
             "type" : "string",
@@ -3236,8 +3291,8 @@
           },
           "lastFetchedAt" : {
             "type" : "string",
-            "description" : "Last time this feed URL refresh was attempted.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time this feed URL refresh was attempted."
           },
           "lastModified" : {
             "type" : "string",
@@ -3245,13 +3300,13 @@
           },
           "lastSuccessAt" : {
             "type" : "string",
-            "description" : "Last time this feed URL refresh completed successfully.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time this feed URL refresh completed successfully."
           },
           "latestPublishedAt" : {
             "type" : "string",
-            "description" : "Latest feed item publication time observed for this feed URL.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Latest feed item publication time observed for this feed URL."
           },
           "url" : {
             "type" : "string",
@@ -3259,40 +3314,40 @@
           },
           "validatorUpdatedAt" : {
             "type" : "string",
-            "description" : "Last time the current conditional request validators were updated.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time the current conditional request validators were updated."
           }
-        },
-        "description" : "Observed RSS or Atom refresh state for one configured feed URL."
+        }
       },
       "RssSpec" : {
-        "required" : [ "enabled", "feedUrls" ],
         "type" : "object",
+        "description" : "RSS or Atom feed tracking settings.",
         "properties" : {
           "enabled" : {
             "type" : "boolean",
             "description" : "Whether RSS or Atom tracking is enabled for this link."
           },
           "feedUrls" : {
-            "minItems" : 1,
             "type" : "array",
             "description" : "Absolute HTTP or HTTPS URLs of the RSS or Atom feeds.",
             "items" : {
-              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$",
               "type" : "string",
-              "format" : "uri"
-            }
+              "format" : "uri",
+              "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$"
+            },
+            "minItems" : 1
           }
         },
-        "description" : "RSS or Atom feed tracking settings."
+        "required" : [ "enabled", "feedUrls" ]
       },
       "RssStatus" : {
         "type" : "object",
+        "description" : "Observed RSS or Atom feed refresh state.",
         "properties" : {
           "failureCount" : {
             "type" : "integer",
-            "description" : "Number of consecutive feed refresh failures.",
-            "format" : "int32"
+            "format" : "int32",
+            "description" : "Number of consecutive feed refresh failures."
           },
           "feeds" : {
             "type" : "array",
@@ -3303,8 +3358,8 @@
           },
           "itemCount" : {
             "type" : "integer",
-            "description" : "Number of cached feed items for this link.",
-            "format" : "int64"
+            "format" : "int64",
+            "description" : "Number of cached feed items for this link."
           },
           "lastError" : {
             "type" : "string",
@@ -3312,24 +3367,24 @@
           },
           "lastFetchedAt" : {
             "type" : "string",
-            "description" : "Last time a feed refresh was attempted.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time a feed refresh was attempted."
           },
           "lastSuccessAt" : {
             "type" : "string",
-            "description" : "Last time a feed refresh completed successfully.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time a feed refresh completed successfully."
           },
           "latestPublishedAt" : {
             "type" : "string",
-            "description" : "Latest feed item publication time observed for this link.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Latest feed item publication time observed for this link."
           }
-        },
-        "description" : "Observed RSS or Atom feed refresh state."
+        }
       },
       "SortRequest" : {
         "type" : "object",
+        "description" : "Request body used to reorder links or link groups.",
         "properties" : {
           "names" : {
             "type" : "array",
@@ -3339,11 +3394,9 @@
               "description" : "Ordered metadata names; each item is assigned a priority matching its position."
             }
           }
-        },
-        "description" : "Request body used to reorder links or link groups."
+        }
       },
       "TestOperation" : {
-        "required" : [ "op", "path", "value" ],
         "type" : "object",
         "properties" : {
           "op" : {
@@ -3351,30 +3404,32 @@
             "enum" : [ "test" ]
           },
           "path" : {
-            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$",
             "type" : "string",
             "description" : "A JSON Pointer path pointing to the location to move/copy from.",
-            "example" : "/a/b/c"
+            "example" : "/a/b/c",
+            "pattern" : "^(/[^/~]*(~[01][^/~]*)*)*$"
           },
           "value" : {
             "description" : "Value can be any JSON value"
           }
-        }
+        },
+        "required" : [ "op", "path", "value" ]
       },
       "VerificationSpec" : {
         "type" : "object",
+        "description" : "Link verification settings.",
         "properties" : {
           "backlinkScanUrl" : {
-            "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$",
             "type" : "string",
+            "format" : "uri",
             "description" : "Absolute HTTP or HTTPS page URL to scan for a reciprocal link.",
-            "format" : "uri"
+            "pattern" : "^[Hh][Tt][Tt][Pp][Ss]?://\\S+$"
           }
-        },
-        "description" : "Link verification settings."
+        }
       },
       "VerificationStatus" : {
         "type" : "object",
+        "description" : "Observed link verification state.",
         "properties" : {
           "access" : {
             "$ref" : "#/components/schemas/AccessStatus"
@@ -3384,11 +3439,10 @@
           },
           "lastCheckedAt" : {
             "type" : "string",
-            "description" : "Last time link verification was attempted.",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Last time link verification was attempted."
           }
-        },
-        "description" : "Observed link verification state."
+        }
       },
       "VerifyRequest" : {
         "type" : "object",

@@ -42,6 +42,7 @@ const { mutate, isPending } = useMutation({
           logo: data.logo,
           description: data.description,
           groupName: data.groupName,
+          privateLink: data.privateLink || undefined,
           priority: maxPriority + 1,
           rss:
             data.rss?.enabled || data.rss?.feedUrls?.length

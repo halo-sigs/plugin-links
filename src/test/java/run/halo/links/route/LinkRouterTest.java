@@ -10,6 +10,8 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +25,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.web.server.csrf.CsrfToken;
 import org.springframework.security.web.server.csrf.CsrfWebFilter;
 import org.springframework.security.web.server.csrf.DefaultCsrfToken;
@@ -32,6 +38,7 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.HandlerStrategies;
 import org.springframework.web.reactive.function.server.RenderingResponse;
 import org.springframework.web.reactive.function.server.ServerRequest;
+import org.thymeleaf.context.LazyContextVariable;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.plugin.PluginContext;
@@ -46,6 +53,7 @@ import run.halo.links.security.captcha.LinkApplicationCaptchaCookie;
 import run.halo.links.security.captcha.LinkApplicationCaptchaService;
 import run.halo.links.service.LinkApplicationService;
 import run.halo.links.service.LinkPublicQueryService;
+import run.halo.links.vo.LinkVo;
 
 @ExtendWith(MockitoExtension.class)
 class LinkRouterTest {
@@ -135,12 +143,65 @@ class LinkRouterTest {
                 .flatMap(handler -> handler.handle(request)))
             .assertNext(response -> {
                 assertThat(response).isInstanceOf(RenderingResponse.class);
-                assertThat(((RenderingResponse) response).name())
-                    .isEqualTo("plugin:PluginLinks:links");
+                var renderingResponse = (RenderingResponse) response;
+                assertThat(renderingResponse.name()).isEqualTo("plugin:PluginLinks:links");
+                assertThat(renderingResponse.model().get("links"))
+                    .isInstanceOf(LazyContextVariable.class);
+                assertThat(renderingResponse.model().get("simpleGroups"))
+                    .isInstanceOf(LazyContextVariable.class);
+                assertThat(renderingResponse.model().get("groups"))
+                    .isInstanceOf(LazyContextVariable.class);
+                assertThat(renderingResponse.model().get("linksTitle"))
+                    .isInstanceOf(LazyContextVariable.class);
             })
             .verifyComplete();
 
         verify(templateNameResolver).resolveTemplateNameOrDefault(exchange, "links");
+        verify(linkPublicQueryService, never()).listAll(any(), any());
+        verify(linkPublicQueryService, never()).listAllGroups(any());
+        verify(linkFinder, never()).groupBy();
+        verify(settingFetcher, never())
+            .fetch(LinkRouter.BASE_SETTING_GROUP, LinkBaseSettings.class);
+    }
+
+    @Test
+    void shouldResolveLazyLinksWithCapturedSecurityContext() {
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/links").build());
+        var request = ServerRequest.create(exchange,
+            HandlerStrategies.withDefaults().messageReaders());
+        when(applicationSettingsFetcher.fetch())
+            .thenReturn(Mono.just(LinkApplicationSettings.defaults()));
+        when(templateNameResolver.resolveTemplateNameOrDefault(exchange, "links"))
+            .thenReturn(Mono.just("plugin:PluginLinks:links"));
+        var capturedAuthentication = new AtomicReference<Authentication>();
+        when(linkPublicQueryService.listAll(any(), any()))
+            .thenReturn(ReactiveSecurityContextHolder.getContext()
+                .flatMap(securityContext -> {
+                    capturedAuthentication.set(securityContext.getAuthentication());
+                    return Mono.just(List.<LinkVo>of());
+                }));
+        var authentication = new UsernamePasswordAuthenticationToken("viewer", "password",
+            List.of(new SimpleGrantedAuthority("ROLE_role-template-link-view")));
+        var lazyLinks = new AtomicReference<LazyContextVariable<?>>();
+
+        StepVerifier.create(router().linkTemplateRoute().route(request)
+                .flatMap(handler -> handler.handle(request))
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication)))
+            .assertNext(response -> {
+                lazyLinks.set((LazyContextVariable<?>) ((RenderingResponse) response)
+                    .model().get("links"));
+            })
+            .verifyComplete();
+
+        assertThat(capturedAuthentication.get()).isNull();
+        assertThat(lazyLinks.get().getValue()).isEqualTo(List.of());
+        assertThat(capturedAuthentication.get()).isNotNull();
+        assertThat(capturedAuthentication.get().getName()).isEqualTo("viewer");
+        verify(linkPublicQueryService).listAll(any(), any());
+        verify(linkPublicQueryService, never()).listAllGroups(any());
+        verify(linkFinder, never()).groupBy();
+        verify(settingFetcher, never())
+            .fetch(LinkRouter.BASE_SETTING_GROUP, LinkBaseSettings.class);
     }
 
     @Test

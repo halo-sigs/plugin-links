@@ -115,6 +115,10 @@ final class McpSupport {
         return value;
     }
 
+    static Boolean optionalBoolean(Map<String, Object> args, String key) {
+        return args.containsKey(key) ? bool(args, key, false) : null;
+    }
+
     static int integer(Map<String, Object> args, String key, int fallback, int min, int max) {
         if (!args.containsKey(key)) {
             return fallback;

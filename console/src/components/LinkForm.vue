@@ -23,6 +23,7 @@ const emit = defineEmits<{
 }>();
 
 type LinkFormData = LinkFormState & {
+  privateLink: boolean;
   rss: {
     enabled: boolean;
     feedUrls: string[];
@@ -35,6 +36,7 @@ type LinkFormData = LinkFormState & {
 const data = ref<LinkFormData>({
   url: "",
   displayName: "",
+  privateLink: false,
   rss: {
     enabled: false,
     feedUrls: [],
@@ -75,6 +77,7 @@ onMounted(() => {
     const feedUrls = [...(formState.rss?.feedUrls || [])];
     data.value = {
       ...formState,
+      privateLink: formState.privateLink ?? false,
       rss: {
         enabled: formState.rss?.enabled ?? false,
         feedUrls,
@@ -224,6 +227,7 @@ async function onSubmit() {
     logo: data.value.logo,
     description: data.value.description,
     groupName: data.value.groupName || undefined,
+    privateLink: data.value.privateLink || undefined,
     rss: {
       enabled: data.value.rss.enabled,
       feedUrls,
@@ -317,6 +321,13 @@ function handleGroupCreated(group: LinkGroup) {
             </template>
           </FormKit>
           <FormKit type="textarea" name="description" v-model="data.description" label="描述" auto-height></FormKit>
+          <FormKit
+            type="checkbox"
+            name="privateLink"
+            v-model="data.privateLink"
+            label="设为私有"
+            help="私有链接及其 RSS 数据仅具有链接查看权限的用户可见，其他用户不可见"
+          ></FormKit>
         </div>
       </div>
 

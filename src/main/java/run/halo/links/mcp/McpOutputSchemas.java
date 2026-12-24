@@ -53,6 +53,7 @@ final class McpOutputSchemas {
         var schema = fields("name", text(), "displayName", text(), "url", text(),
             "description", nullable(text()), "logo", nullable(text()),
             "groupName", nullable(text()), "priority", nullable(integer()),
+            "privateLink", bool(),
             "verification", nullable(fields("lastCheckedAt", nullable(text()),
                 "access", nullable(access()), "backlink", nullable(backlink()))));
         if (detail) {
@@ -84,7 +85,8 @@ final class McpOutputSchemas {
     }
 
     private static Map<String, Object> group() {
-        return fields("name", text(), "displayName", text(), "priority", nullable(integer()));
+        return fields("name", text(), "displayName", text(), "priority", nullable(integer()),
+            "privateGroup", bool());
     }
 
     private static Map<String, Object> page(Map<String, Object> item, boolean hasNext) {

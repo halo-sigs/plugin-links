@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { linksCoreApiClient } from "@/api";
-import type { LinkGroup } from "@/api/generated";
+import type { JsonPatchInner, LinkGroup } from "@/api/generated";
 import { QK_LINK_GROUPS } from "@/composables/use-group-fetch";
 import { QK_GROUPS_WITH_LINKS } from "@/composables/use-link-fetch";
 import type { GroupFormState } from "@/types";
@@ -23,20 +23,35 @@ const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
 
 const { mutate, isPending } = useMutation({
   mutationFn: (data: GroupFormState) => {
+    const jsonPatchInner: JsonPatchInner[] = [
+      {
+        op: "add",
+        path: "/spec/displayName",
+        value: data.displayName,
+      },
+      {
+        op: "add",
+        path: "/metadata/annotations",
+        value: data.annotations || {},
+      },
+    ];
+
+    if (data.privateGroup) {
+      jsonPatchInner.push({
+        op: "add",
+        path: "/spec/privateGroup",
+        value: true,
+      });
+    } else if (props.group.spec?.privateGroup) {
+      jsonPatchInner.push({
+        op: "remove",
+        path: "/spec/privateGroup",
+      });
+    }
+
     return linksCoreApiClient.group.patchLinkGroup({
       name: props.group.metadata.name,
-      jsonPatchInner: [
-        {
-          op: "add",
-          path: "/spec/displayName",
-          value: data.displayName,
-        },
-        {
-          op: "add",
-          path: "/metadata/annotations",
-          value: data.annotations || {},
-        },
-      ],
+      jsonPatchInner,
     });
   },
   onSuccess: () => {
@@ -57,6 +72,7 @@ function onSubmit(data: GroupFormState) {
       :name="group.metadata.name"
       :formState="{
         displayName: group.spec.displayName,
+        privateGroup: group.spec.privateGroup,
         annotations: group.metadata.annotations,
       }"
       @submit="onSubmit"

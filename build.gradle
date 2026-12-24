@@ -85,7 +85,7 @@ tasks.named('generatePluginComponentsIdx') {
 
 halo {
     imageName = 'halohub/halo'
-    version = '2.28.0-beta.4'
+    version = '2.28.0'
     port = 8091
     debug = true
 }

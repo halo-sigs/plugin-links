@@ -17,6 +17,7 @@ import {
   VDropdownItem,
   VEmpty,
   VSpace,
+  VTag,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
 import { chunk } from "es-toolkit";
@@ -228,6 +229,17 @@ function handleDelete({ deleteLinks }: { deleteLinks: boolean }) {
         <div class=":uno: flex flex-wrap gap-3 items-center">
           <div class=":uno: text-sm text-foreground font-semibold">
             {{ group?.spec?.displayName || "未分组" }}（{{ links.length }}）
+            <VTag
+              v-if="group?.spec?.privateGroup"
+              class=":uno: ml-1"
+              color="neutral"
+              variant="soft"
+              size="xs"
+              title="此分组为私有，其下所有链接及 RSS 数据仅具有链接查看权限的用户可见"
+              aria-label="此分组为私有"
+            >
+              私有
+            </VTag>
           </div>
           <VSpace v-if="enabledSelect" wrap>
             <VButton size="sm" @click="handleSelectAll">全选</VButton>

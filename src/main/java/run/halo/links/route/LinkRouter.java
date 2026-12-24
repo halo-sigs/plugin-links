@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -28,6 +29,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.thymeleaf.context.LazyContextVariable;
 import reactor.core.publisher.Mono;
+import reactor.util.context.ContextView;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.plugin.PluginContext;
 import run.halo.app.plugin.ReactiveSettingFetcher;
@@ -49,6 +51,7 @@ import run.halo.links.vo.LinkVo;
 public class LinkRouter {
 
     private static final Duration BLOCKING_TIMEOUT = Duration.ofSeconds(10);
+
     static final String BASE_SETTING_GROUP = "base";
     private static final String TEMPLATE_ID = "_templateId";
 
@@ -219,37 +222,15 @@ public class LinkRouter {
     }
 
     private HandlerFunction<ServerResponse> listHandler() {
-        return request -> {
+        return request -> Mono.deferContextual(contextView -> {
             String group = queryParam(request, "group");
 
-            var links = new LazyContextVariable<List<LinkVo>>() {
-                @Override
-                protected List<LinkVo> loadValue() {
-                    return loadLinks(group).block(BLOCKING_TIMEOUT);
-                }
-            };
-
-            var simpleGroups = new LazyContextVariable<List<LinkGroupVo>>() {
-                @Override
-                protected List<LinkGroupVo> loadValue() {
-                    return linkPublicQueryService.listAllGroups(ListOptions.builder().build())
-                        .block(BLOCKING_TIMEOUT);
-                }
-            };
-
-            var groups = new LazyContextVariable<List<LinkGroupVo>>() {
-                @Override
-                protected List<LinkGroupVo> loadValue() {
-                    return linkFinder.groupBy().collectList().block(BLOCKING_TIMEOUT);
-                }
-            };
-
-            var linksTitle = new LazyContextVariable<String>() {
-                @Override
-                protected String loadValue() {
-                    return getLinkTitle().block(BLOCKING_TIMEOUT);
-                }
-            };
+            var links = lazyValue(contextView, () -> loadLinks(group));
+            var simpleGroups = lazyValue(contextView,
+                () -> linkPublicQueryService.listAllGroups(ListOptions.builder().build()));
+            var groups = lazyValue(contextView,
+                () -> linkFinder.groupBy().collectList());
+            var linksTitle = lazyValue(contextView, this::getLinkTitle);
 
             @SuppressWarnings("unchecked")
             Mono<CsrfToken> csrfTokenMono = request.exchange()
@@ -278,6 +259,18 @@ public class LinkRouter {
                 .flatMap(model -> templateNameResolver
                     .resolveTemplateNameOrDefault(request.exchange(), "links")
                     .flatMap(templateName -> ServerResponse.ok().render(templateName, model)));
+        });
+    }
+
+    private static <T> LazyContextVariable<T> lazyValue(ContextView contextView,
+        Supplier<Mono<T>> loader) {
+        return new LazyContextVariable<>() {
+            @Override
+            protected T loadValue() {
+                return loader.get()
+                    .contextWrite(contextView)
+                    .block(BLOCKING_TIMEOUT);
+            }
         };
     }
 

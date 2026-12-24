@@ -32,6 +32,7 @@ import run.halo.app.extension.controller.Controller;
 import run.halo.app.extension.controller.ControllerBuilder;
 import run.halo.app.extension.controller.Reconciler;
 import run.halo.links.extension.Link;
+import run.halo.links.extension.LinkGroup;
 import run.halo.links.rss.LinkFeedItemStore;
 import run.halo.links.rss.LinkFeedOperationCoordinator;
 import run.halo.links.rss.LinkFeedStorageUnavailableException;
@@ -73,7 +74,8 @@ class LinkReconcilerTest {
         assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
         assertThat(link.getMetadata().getFinalizers()).containsExactly(LinkReconciler.FINALIZER);
         verify(client).update(link);
-        verifyNoInteractions(itemStore);
+        verify(itemStore).upsertLinkVisibility("link-a", false);
+        verifyNoMoreInteractions(itemStore);
     }
 
     @Test
@@ -86,7 +88,8 @@ class LinkReconcilerTest {
         Reconciler.Result result = reconciler.reconcile(new Reconciler.Request("link-a"));
 
         assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
-        verifyNoInteractions(itemStore);
+        verify(itemStore).upsertLinkVisibility("link-a", false);
+        verifyNoMoreInteractions(itemStore);
         verify(client).fetch(Link.class, "link-a");
         verifyNoMoreInteractions(client);
     }
@@ -110,6 +113,7 @@ class LinkReconcilerTest {
         assertThat(link.getStatus().getRss()).isNull();
         assertThat(link.getMetadata().getFinalizers()).containsExactly(LinkReconciler.FINALIZER);
         InOrder inOrder = inOrder(itemStore, client);
+        inOrder.verify(itemStore).upsertLinkVisibility("link-disabled", false);
         inOrder.verify(itemStore).deleteByLinkName("link-disabled");
         inOrder.verify(client).update(link);
     }
@@ -129,7 +133,8 @@ class LinkReconcilerTest {
         assertThat(link.getMetadata().getFinalizers()).containsExactly(LinkReconciler.FINALIZER);
         assertThat(link.getStatus().getRss()).isSameAs(rssStatus);
         verify(client).update(link);
-        verifyNoInteractions(itemStore);
+        verify(itemStore).upsertLinkVisibility("link-unprotected", false);
+        verifyNoMoreInteractions(itemStore);
     }
 
     @Test
@@ -147,6 +152,7 @@ class LinkReconcilerTest {
         assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
         assertThat(link.getStatus().getRss()).isNull();
         InOrder inOrder = inOrder(itemStore, client);
+        inOrder.verify(itemStore).upsertLinkVisibility("link-without-rss", false);
         inOrder.verify(itemStore).deleteByLinkName("link-without-rss");
         inOrder.verify(client).update(link);
     }
@@ -237,6 +243,7 @@ class LinkReconcilerTest {
         assertThat(link.getMetadata().getFinalizers()).isEmpty();
         InOrder inOrder = inOrder(itemStore, client);
         inOrder.verify(itemStore).deleteByLinkName("link-a");
+        inOrder.verify(itemStore).deleteLinkVisibility("link-a");
         inOrder.verify(client).update(link);
     }
 
@@ -250,6 +257,7 @@ class LinkReconcilerTest {
 
         assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
         verify(itemStore).deleteByLinkName("link-empty");
+        verify(itemStore).deleteLinkVisibility("link-empty");
         verify(client).update(link);
     }
 
@@ -288,7 +296,48 @@ class LinkReconcilerTest {
             .isEqualTo(Reconciler.Result.doNotRetry());
         assertThat(link.getMetadata().getFinalizers()).isEmpty();
         verify(itemStore, times(2)).deleteByLinkName("link-recovered");
+        verify(itemStore).deleteLinkVisibility("link-recovered");
         verify(client).update(link);
+    }
+
+    @Test
+    void shouldPublishPrivateLinkFlagToVisibilityStore() {
+        Link link = link("private-link");
+        link.getSpec().setPrivateLink(true);
+        link.getMetadata().setFinalizers(Set.of(LinkReconciler.FINALIZER));
+        LinkReconciler reconciler = new LinkReconciler(client, itemStore);
+        when(client.fetch(Link.class, "private-link")).thenReturn(Optional.of(link));
+
+        Reconciler.Result result = reconciler.reconcile(
+            new Reconciler.Request("private-link"));
+
+        assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
+        verify(itemStore).upsertLinkVisibility("private-link", true);
+        verifyNoMoreInteractions(itemStore);
+    }
+
+    @Test
+    void shouldResolveVisibilityFromPrivateGroup() {
+        Link link = link("group-link");
+        link.getSpec().setGroupName("secret");
+        link.getMetadata().setFinalizers(Set.of(LinkReconciler.FINALIZER));
+        var group = new LinkGroup();
+        var metadata = new Metadata();
+        metadata.setName("secret");
+        group.setMetadata(metadata);
+        var spec = new LinkGroup.LinkGroupSpec();
+        spec.setPrivateGroup(true);
+        group.setSpec(spec);
+        LinkReconciler reconciler = new LinkReconciler(client, itemStore);
+        when(client.fetch(Link.class, "group-link")).thenReturn(Optional.of(link));
+        when(client.fetch(LinkGroup.class, "secret")).thenReturn(Optional.of(group));
+
+        Reconciler.Result result = reconciler.reconcile(
+            new Reconciler.Request("group-link"));
+
+        assertThat(result).isEqualTo(Reconciler.Result.doNotRetry());
+        verify(itemStore).upsertLinkVisibility("group-link", true);
+        verifyNoMoreInteractions(itemStore);
     }
 
     @Test

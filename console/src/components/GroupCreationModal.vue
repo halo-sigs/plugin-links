@@ -39,6 +39,7 @@ const { mutate, isPending } = useMutation({
         },
         spec: {
           displayName: data.displayName,
+          privateGroup: data.privateGroup || undefined,
           priority: maxPriority + 1,
           links: [],
         },

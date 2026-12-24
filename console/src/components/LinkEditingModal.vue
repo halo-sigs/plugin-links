@@ -67,6 +67,19 @@ const { mutate, isPending } = useMutation({
       });
     }
 
+    if (data.privateLink) {
+      jsonPatchInner.push({
+        op: "add",
+        path: "/spec/privateLink",
+        value: true,
+      });
+    } else if (props.link.spec?.privateLink) {
+      jsonPatchInner.push({
+        op: "remove",
+        path: "/spec/privateLink",
+      });
+    }
+
     const rss = linkRssSpec(data);
     if (rss) {
       jsonPatchInner.push({
@@ -201,6 +214,7 @@ function handleDelete() {
           logo: link.spec.logo,
           description: link.spec.description,
           groupName: link.spec.groupName,
+          privateLink: link.spec.privateLink,
           rss: link.spec.rss,
           verification: link.spec.verification,
           annotations: link.metadata.annotations,

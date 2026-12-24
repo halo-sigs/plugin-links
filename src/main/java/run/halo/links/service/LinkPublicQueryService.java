@@ -40,4 +40,27 @@ public interface LinkPublicQueryService {
     Mono<List<LinkVo>> random(Integer maxSize);
 
     Mono<Integer> count();
+
+    /**
+     * Whether the current user is allowed to view private links and private groups.
+     *
+     * @return a mono of the visibility decision
+     */
+    Mono<Boolean> canViewPrivateLinks();
+
+    /**
+     * Apply the current user's visibility rules to link query options.
+     *
+     * @param options list options to narrow
+     * @return list options containing only links visible to the current user
+     */
+    Mono<ListOptions> visibleLinkOptions(ListOptions options);
+
+    /**
+     * Apply the current user's visibility rules to link group query options.
+     *
+     * @param options list options to narrow
+     * @return list options containing only link groups visible to the current user
+     */
+    Mono<ListOptions> visibleGroupOptions(ListOptions options);
 }
