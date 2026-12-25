@@ -19,7 +19,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkGroup;
 import run.halo.links.rss.LinkFeedItemQuery;
@@ -96,7 +96,8 @@ class LinkFeedFinderImplTest {
         var linkOptions = ListOptions.builder().build();
         when(publicQueryService.visibleGroupOptions(any())).thenReturn(Mono.just(groupOptions));
         when(publicQueryService.visibleLinkOptions(any())).thenReturn(Mono.just(linkOptions));
-        ReactiveExtensionClient client = mock(ReactiveExtensionClient.class);
+        ReactivePresentationExtensionClient client =
+            mock(ReactivePresentationExtensionClient.class);
         when(client.listAll(eq(LinkGroup.class), any(), any(Sort.class)))
             .thenReturn(Flux.empty());
         when(client.listAll(eq(Link.class), any(), any(Sort.class)))

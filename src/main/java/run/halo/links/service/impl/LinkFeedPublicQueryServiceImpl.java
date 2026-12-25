@@ -16,7 +16,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.links.extension.Link;
 import run.halo.links.rss.LinkFeedItem;
@@ -39,7 +39,7 @@ import static run.halo.app.extension.index.query.Queries.isNull;
 @Component
 public class LinkFeedPublicQueryServiceImpl implements LinkFeedPublicQueryService {
 
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
 
     private final LinkFeedItemStore itemStore;
 
@@ -47,7 +47,7 @@ public class LinkFeedPublicQueryServiceImpl implements LinkFeedPublicQueryServic
 
     private final LinkPublicQueryService linkPublicQueryService;
 
-    public LinkFeedPublicQueryServiceImpl(ReactiveExtensionClient client,
+    public LinkFeedPublicQueryServiceImpl(ReactivePresentationExtensionClient client,
         LinkFeedItemStore itemStore, LinkFeedPublicSettingsFetcher publicSettingsFetcher,
         LinkPublicQueryService linkPublicQueryService) {
         this.client = client;

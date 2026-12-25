@@ -13,7 +13,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.theme.finders.Finder;
 import run.halo.links.extension.Link;
@@ -40,7 +40,7 @@ public class LinkFeedFinderImpl implements LinkFeedFinder {
 
     static final String UNGROUPED_NAME = "ungrouped";
 
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
 
     private final LinkFeedPublicQueryService linkFeedPublicQueryService;
 
@@ -48,7 +48,7 @@ public class LinkFeedFinderImpl implements LinkFeedFinder {
 
     private final LinkPublicQueryService linkPublicQueryService;
 
-    public LinkFeedFinderImpl(ReactiveExtensionClient client,
+    public LinkFeedFinderImpl(ReactivePresentationExtensionClient client,
         LinkFeedPublicQueryService linkFeedPublicQueryService,
         LinkFeedItemStore itemStore, LinkPublicQueryService linkPublicQueryService) {
         this.client = client;
