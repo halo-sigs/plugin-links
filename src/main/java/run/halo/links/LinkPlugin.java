@@ -16,6 +16,7 @@ import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkApplication;
 import run.halo.links.extension.LinkGroup;
 import run.halo.links.notification.LinkApplicationNotificationSubscriptionManager;
+import run.halo.links.notification.LinkCommentNotificationSubscriptionManager;
 
 /**
  * @author guqing
@@ -32,21 +33,26 @@ public class LinkPlugin extends BasePlugin {
 
     private final LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager;
 
+    private final LinkCommentNotificationSubscriptionManager commentNotificationSubscriptionManager;
+
     private final Duration notificationLifecycleTimeout;
 
     @Autowired
     public LinkPlugin(PluginContext pluginContext, SchemeManager schemeManager,
-        LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager) {
+        LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager,
+        LinkCommentNotificationSubscriptionManager commentNotificationSubscriptionManager) {
         this(pluginContext, schemeManager, notificationSubscriptionManager,
-            NOTIFICATION_LIFECYCLE_TIMEOUT);
+            commentNotificationSubscriptionManager, NOTIFICATION_LIFECYCLE_TIMEOUT);
     }
 
     LinkPlugin(PluginContext pluginContext, SchemeManager schemeManager,
         LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager,
+        LinkCommentNotificationSubscriptionManager commentNotificationSubscriptionManager,
         Duration notificationLifecycleTimeout) {
         super(pluginContext);
         this.schemeManager = schemeManager;
         this.notificationSubscriptionManager = notificationSubscriptionManager;
+        this.commentNotificationSubscriptionManager = commentNotificationSubscriptionManager;
         this.notificationLifecycleTimeout = notificationLifecycleTimeout;
     }
 
@@ -112,7 +118,7 @@ public class LinkPlugin extends BasePlugin {
             );
         });
         runNotificationLifecycle(
-            notificationSubscriptionManager.reconcile().then(),
+            reconcileNotifications(),
             "restore notification subscriptions"
         );
     }
@@ -120,12 +126,26 @@ public class LinkPlugin extends BasePlugin {
     @Override
     public void stop() {
         runNotificationLifecycle(
-            notificationSubscriptionManager.cleanup(),
+            cleanupNotifications(),
             "clean up notification subscriptions"
         );
         schemeManager.unregister(Scheme.buildFromType(Link.class));
         schemeManager.unregister(Scheme.buildFromType(LinkGroup.class));
         schemeManager.unregister(Scheme.buildFromType(LinkApplication.class));
+    }
+
+    private Mono<Void> reconcileNotifications() {
+        return Mono.whenDelayError(
+            notificationSubscriptionManager.reconcile().then(),
+            commentNotificationSubscriptionManager.reconcile().then()
+        );
+    }
+
+    private Mono<Void> cleanupNotifications() {
+        return Mono.whenDelayError(
+            notificationSubscriptionManager.cleanup(),
+            commentNotificationSubscriptionManager.cleanup()
+        );
     }
 
     private void runNotificationLifecycle(Mono<Void> operation, String description) {

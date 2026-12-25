@@ -10,6 +10,7 @@ import org.springframework.scheduling.config.ScheduledTaskHolder;
 import run.halo.app.extension.SchemeManager;
 import run.halo.app.plugin.PluginContext;
 import run.halo.links.notification.LinkApplicationNotificationSubscriptionManager;
+import run.halo.links.notification.LinkCommentNotificationSubscriptionManager;
 
 class LinkPluginSchedulingTest {
 
@@ -20,6 +21,8 @@ class LinkPluginSchedulingTest {
             context.registerBean(SchemeManager.class, () -> mock(SchemeManager.class));
             context.registerBean(LinkApplicationNotificationSubscriptionManager.class,
                 () -> mock(LinkApplicationNotificationSubscriptionManager.class));
+            context.registerBean(LinkCommentNotificationSubscriptionManager.class,
+                () -> mock(LinkCommentNotificationSubscriptionManager.class));
             context.register(LinkPlugin.class, TestScheduledBean.class);
             context.refresh();
 
