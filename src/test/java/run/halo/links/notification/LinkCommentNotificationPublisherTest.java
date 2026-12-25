@@ -164,6 +164,30 @@ class LinkCommentNotificationPublisherTest {
     }
 
     @Test
+    void shouldConvertRelativeImageLinksInCommentContent() {
+        when(pluginContext.getName()).thenReturn("PluginLinks");
+        when(subscriptionManager.reconcile()).thenReturn(Mono.just(true));
+        when(settingFetcher.fetch("base", LinkBaseSettings.class))
+            .thenReturn(Mono.just(baseSettings("友情链接")));
+        when(externalLinkProcessor.processLink("/links"))
+            .thenReturn("https://example.test/links");
+        when(externalLinkProcessor.processLink("/upload/comment.png"))
+            .thenReturn("https://example.test/upload/comment.png");
+        when(reasonEmitter.emit(any(), any())).thenReturn(Mono.empty());
+        var comment = comment(ref(GroupVersionKind.fromExtension(Plugin.class), "PluginLinks"));
+        comment.getSpec().setContent(
+            "<p>看图：<img src=\"/upload/comment.png\" alt=\"示意图\"></p>");
+
+        StepVerifier.create(publisher.publish(comment)).verifyComplete();
+
+        var payload = capturePayload();
+        assertThat(payload.getAttributes().get("content").toString())
+            .contains("src=\"https://example.test/upload/comment.png\"")
+            .doesNotContain("src=\"/upload/comment.png\"");
+        assertThat(payload.getAttributes()).containsEntry("rawContent", "这是一条评论");
+    }
+
+    @Test
     void shouldBuildCommentPermalinkAndFallbackForInvalidInput() {
         assertThat(LinkCommentNotificationPublisher.commentPermalink(
             "https://example.test/links", "comment-1"))

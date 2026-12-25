@@ -3,7 +3,6 @@ package run.halo.links.notification;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -11,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.expression.MapAccessor;
 import org.springframework.data.domain.Sort;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.SimpleEvaluationContext;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -28,7 +31,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.plugin.PluginContext;
+import run.halo.app.notification.UserIdentity;
 import run.halo.links.dto.LinkCommentNotificationSettings;
 import run.halo.links.endpoint.LinkCommentNotificationSettingsFetcher;
 import run.halo.links.service.LinkApplicationCreationCoordinator;
@@ -45,16 +48,13 @@ class LinkCommentNotificationSubscriptionManagerTest {
     @Mock
     LinkCommentNotificationSettingsFetcher settingsFetcher;
 
-    @Mock
-    PluginContext pluginContext;
-
     LinkCommentNotificationSubscriptionManager manager;
 
     @BeforeEach
     void setUp() {
-        lenient().when(pluginContext.getName()).thenReturn("PluginLinks");
-        manager = new LinkCommentNotificationSubscriptionManager(client, notificationCenter,
-            settingsFetcher, new LinkApplicationCreationCoordinator(), pluginContext);
+        var synchronizer = new ManagedNotificationSubscriptionSynchronizer(client,
+            notificationCenter, new LinkApplicationCreationCoordinator());
+        manager = new LinkCommentNotificationSubscriptionManager(settingsFetcher, synchronizer);
     }
 
     @Test
@@ -91,12 +91,12 @@ class LinkCommentNotificationSubscriptionManagerTest {
         assertThat(reasons.getAllValues()).allSatisfy(reason -> {
             assertThat(reason.getReasonType())
                 .isEqualTo("plugin-links-new-comment-on-link");
-            assertThat(reason.getExpression()).isNull();
-            assertThat(reason.getSubject().getApiVersion())
-                .isEqualTo("plugin.halo.run/v1alpha1");
-            assertThat(reason.getSubject().getKind()).isEqualTo("Plugin");
-            assertThat(reason.getSubject().getName()).isEqualTo("PluginLinks");
+            assertThat(reason.getSubject()).isNull();
+            assertThat(reason.getExpression()).startsWith("author != '");
         });
+        assertThat(reasons.getAllValues())
+            .extracting(Subscription.InterestReason::getExpression)
+            .containsExactly("author != 'admin'", "author != 'reviewer'");
     }
 
     @Test
@@ -194,10 +194,10 @@ class LinkCommentNotificationSubscriptionManagerTest {
         when(client.listAll(eq(Subscription.class), any(ListOptions.class), any(Sort.class)))
             .thenReturn(Flux.just(
                 subscription("admin"),
-                subscription("other-plugin", "PluginOther"),
-                subscription("other-reason", "PluginLinks", "other-reason"),
-                subscription("foreign-expression", "PluginLinks",
-                    LinkCommentNotificationSubscriptionManager.REASON_TYPE, "true")
+                subscription("other-reason", "other-reason", "author != 'other-reason'"),
+                subscription("foreign-expression",
+                    LinkCommentNotificationSubscriptionManager.REASON_TYPE,
+                    "props.foreign == true")
             ));
         when(notificationCenter.unsubscribe(any(), any())).thenReturn(Mono.empty());
 
@@ -207,6 +207,89 @@ class LinkCommentNotificationSubscriptionManagerTest {
         verify(notificationCenter, times(1)).unsubscribe(subscriber.capture(), any());
         assertThat(subscriber.getValue().getName()).isEqualTo("admin");
         verify(client, never()).delete(any());
+    }
+
+    @Test
+    void shouldExcludeEachRecipientOnlyFromTheirOwnComments() {
+        var aliceExpression = LinkCommentNotificationSubscriptionManager
+            .interestReason("alice").getExpression();
+        var bobExpression = LinkCommentNotificationSubscriptionManager
+            .interestReason("bob").getExpression();
+
+        assertThat(evaluate(aliceExpression, "alice")).isFalse();
+        assertThat(evaluate(aliceExpression, "bob")).isTrue();
+        assertThat(evaluate(bobExpression, "alice")).isTrue();
+        assertThat(evaluate(bobExpression, "bob")).isFalse();
+    }
+
+    @Test
+    void shouldEscapeUsernameInAuthorExpression() {
+        var expression = LinkCommentNotificationSubscriptionManager
+            .interestReason("o'reilly").getExpression();
+
+        assertThat(evaluate(expression, "o'reilly")).isFalse();
+        assertThat(evaluate(expression, "alice")).isTrue();
+    }
+
+    @Test
+    void shouldExcludeRecipientEmailWhenCommenterUsesAnonymousIdentity() {
+        var admin = user("admin");
+        admin.getSpec().setEmail("admin@example.test");
+        when(settingsFetcher.fetch()).thenReturn(Mono.just(settings(true, List.of("admin"))));
+        when(client.listAll(eq(Subscription.class), any(ListOptions.class), any(Sort.class)))
+            .thenReturn(Flux.empty());
+        when(client.fetch(User.class, "admin")).thenReturn(Mono.just(admin));
+        when(notificationCenter.subscribe(any(), any()))
+            .thenReturn(Mono.just(subscription("admin")));
+
+        StepVerifier.create(manager.reconcile()).expectNext(true).verifyComplete();
+
+        var reason = ArgumentCaptor.forClass(Subscription.InterestReason.class);
+        verify(notificationCenter).subscribe(any(), reason.capture());
+        var expression = reason.getValue().getExpression();
+        assertThat(evaluate(expression, UserIdentity.anonymousWithEmail(
+            "admin@example.test").name()))
+            .isFalse();
+        assertThat(evaluate(expression, "admin")).isFalse();
+        assertThat(evaluate(expression, "reviewer")).isTrue();
+    }
+
+    @Test
+    void shouldReplaceLegacySubjectSubscriptions() {
+        var legacy = new Subscription();
+        legacy.setMetadata(new Metadata());
+        var spec = new Subscription.Spec();
+        var subscriber = new Subscription.Subscriber();
+        subscriber.setName("admin");
+        spec.setSubscriber(subscriber);
+        var reason = new Subscription.InterestReason();
+        reason.setReasonType(LinkCommentNotificationSubscriptionManager.REASON_TYPE);
+        reason.setSubject(Subscription.ReasonSubject.builder()
+            .apiVersion("plugin.halo.run/v1alpha1")
+            .kind("Plugin")
+            .name("PluginLinks")
+            .build());
+        spec.setReason(reason);
+        legacy.setSpec(spec);
+        when(settingsFetcher.fetch()).thenReturn(Mono.just(settings(true, List.of("admin"))));
+        when(client.listAll(eq(Subscription.class), any(ListOptions.class), any(Sort.class)))
+            .thenReturn(Flux.just(legacy));
+        givenUser("admin", true);
+        when(notificationCenter.unsubscribe(any(), any())).thenReturn(Mono.empty());
+        when(notificationCenter.subscribe(any(), any()))
+            .thenReturn(Mono.just(subscription("admin")));
+
+        StepVerifier.create(manager.reconcile()).expectNext(true).verifyComplete();
+
+        verify(notificationCenter).unsubscribe(any(), any());
+        verify(notificationCenter).subscribe(any(), any());
+    }
+
+    @SuppressWarnings("removal")
+    private static Boolean evaluate(String expression, String author) {
+        var context = SimpleEvaluationContext.forPropertyAccessors(new MapAccessor()).build();
+        return new SpelExpressionParser().parseExpression(expression)
+            .getValue(context, Map.of("author", author), Boolean.class);
     }
 
     private void givenUser(String username, boolean exists) {
@@ -231,22 +314,13 @@ class LinkCommentNotificationSubscriptionManagerTest {
     }
 
     private static Subscription subscription(String username) {
-        return subscription(username, "PluginLinks",
-            LinkCommentNotificationSubscriptionManager.REASON_TYPE, null);
+        return subscription(username,
+            LinkCommentNotificationSubscriptionManager.REASON_TYPE,
+            LinkCommentNotificationSubscriptionManager.interestReason(username).getExpression());
     }
 
-    private static Subscription subscription(String username, String pluginName) {
-        return subscription(username, pluginName,
-            LinkCommentNotificationSubscriptionManager.REASON_TYPE, null);
-    }
-
-    private static Subscription subscription(String username, String pluginName,
-        String reasonType) {
-        return subscription(username, pluginName, reasonType, null);
-    }
-
-    private static Subscription subscription(String username, String pluginName,
-        String reasonType, String expression) {
+    private static Subscription subscription(String username, String reasonType,
+        String expression) {
         var subscription = new Subscription();
         subscription.setMetadata(new Metadata());
         var spec = new Subscription.Spec();
@@ -256,11 +330,7 @@ class LinkCommentNotificationSubscriptionManagerTest {
         var reason = new Subscription.InterestReason();
         reason.setReasonType(reasonType);
         reason.setExpression(expression);
-        reason.setSubject(Subscription.ReasonSubject.builder()
-            .apiVersion("plugin.halo.run/v1alpha1")
-            .kind("Plugin")
-            .name(pluginName)
-            .build());
+        Subscription.InterestReason.ensureSubjectHasValue(reason);
         spec.setReason(reason);
         subscription.setSpec(spec);
         return subscription;

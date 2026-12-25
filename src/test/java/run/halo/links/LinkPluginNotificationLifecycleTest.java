@@ -13,8 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Mono;
 import run.halo.app.extension.SchemeManager;
 import run.halo.app.plugin.PluginContext;
-import run.halo.links.notification.LinkApplicationNotificationSubscriptionManager;
-import run.halo.links.notification.LinkCommentNotificationSubscriptionManager;
+import run.halo.links.notification.LinkNotificationSubscriptionService;
 
 @ExtendWith(MockitoExtension.class)
 class LinkPluginNotificationLifecycleTest {
@@ -26,39 +25,30 @@ class LinkPluginNotificationLifecycleTest {
     SchemeManager schemeManager;
 
     @Mock
-    LinkApplicationNotificationSubscriptionManager subscriptionManager;
-
-    @Mock
-    LinkCommentNotificationSubscriptionManager commentSubscriptionManager;
+    LinkNotificationSubscriptionService notificationSubscriptionService;
 
     @Test
     void shouldReconcileOnStartAndCleanupOnStop() {
-        when(subscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(commentSubscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(subscriptionManager.cleanup()).thenReturn(Mono.empty());
-        when(commentSubscriptionManager.cleanup()).thenReturn(Mono.empty());
-        var plugin = new LinkPlugin(pluginContext, schemeManager, subscriptionManager,
-            commentSubscriptionManager);
+        when(notificationSubscriptionService.reconcileAll()).thenReturn(Mono.empty());
+        when(notificationSubscriptionService.cleanupAll()).thenReturn(Mono.empty());
+        var plugin = new LinkPlugin(pluginContext, schemeManager,
+            notificationSubscriptionService);
 
         plugin.start();
         plugin.stop();
 
-        verify(subscriptionManager).reconcile();
-        verify(commentSubscriptionManager).reconcile();
-        verify(subscriptionManager).cleanup();
-        verify(commentSubscriptionManager).cleanup();
+        verify(notificationSubscriptionService).reconcileAll();
+        verify(notificationSubscriptionService).cleanupAll();
     }
 
     @Test
     void shouldKeepLifecycleAvailableWhenNotificationCleanupFails() {
-        when(subscriptionManager.reconcile())
+        when(notificationSubscriptionService.reconcileAll())
             .thenReturn(Mono.error(new IllegalStateException("start failed")));
-        when(subscriptionManager.cleanup())
+        when(notificationSubscriptionService.cleanupAll())
             .thenReturn(Mono.error(new IllegalStateException("stop failed")));
-        when(commentSubscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(commentSubscriptionManager.cleanup()).thenReturn(Mono.empty());
-        var plugin = new LinkPlugin(pluginContext, schemeManager, subscriptionManager,
-            commentSubscriptionManager);
+        var plugin = new LinkPlugin(pluginContext, schemeManager,
+            notificationSubscriptionService);
 
         assertThatCode(plugin::start).doesNotThrowAnyException();
         assertThatCode(plugin::stop).doesNotThrowAnyException();
@@ -66,46 +56,10 @@ class LinkPluginNotificationLifecycleTest {
 
     @Test
     void shouldBoundNotificationCleanupWaitOnStop() {
-        when(subscriptionManager.cleanup()).thenReturn(Mono.never());
-        when(commentSubscriptionManager.cleanup()).thenReturn(Mono.never());
-        var plugin = new LinkPlugin(pluginContext, schemeManager, subscriptionManager,
-            commentSubscriptionManager, Duration.ofMillis(10));
+        when(notificationSubscriptionService.cleanupAll()).thenReturn(Mono.never());
+        var plugin = new LinkPlugin(pluginContext, schemeManager,
+            notificationSubscriptionService, Duration.ofMillis(10));
 
         assertTimeoutPreemptively(Duration.ofSeconds(5), plugin::stop);
-    }
-
-    @Test
-    void shouldReconcileAndCleanupCommentNotificationsAsWell() {
-        when(subscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(commentSubscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(subscriptionManager.cleanup()).thenReturn(Mono.empty());
-        when(commentSubscriptionManager.cleanup()).thenReturn(Mono.empty());
-        var plugin = new LinkPlugin(pluginContext, schemeManager, subscriptionManager,
-            commentSubscriptionManager);
-
-        plugin.start();
-        plugin.stop();
-
-        verify(subscriptionManager).reconcile();
-        verify(commentSubscriptionManager).reconcile();
-        verify(subscriptionManager).cleanup();
-        verify(commentSubscriptionManager).cleanup();
-    }
-
-    @Test
-    void shouldAttemptAllNotificationLifecyclesWhenOneFails() {
-        when(subscriptionManager.reconcile())
-            .thenReturn(Mono.error(new IllegalStateException("start failed")));
-        when(commentSubscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        when(subscriptionManager.cleanup())
-            .thenReturn(Mono.error(new IllegalStateException("stop failed")));
-        when(commentSubscriptionManager.cleanup()).thenReturn(Mono.empty());
-        var plugin = new LinkPlugin(pluginContext, schemeManager, subscriptionManager,
-            commentSubscriptionManager);
-
-        assertThatCode(plugin::start).doesNotThrowAnyException();
-        assertThatCode(plugin::stop).doesNotThrowAnyException();
-        verify(commentSubscriptionManager).reconcile();
-        verify(commentSubscriptionManager).cleanup();
     }
 }

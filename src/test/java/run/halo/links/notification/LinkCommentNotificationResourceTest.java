@@ -15,7 +15,10 @@ class LinkCommentNotificationResourceTest {
         assertThat(yaml)
             .contains("kind: ReasonType")
             .contains("name: plugin-links-new-comment-on-link")
-            .contains("halo.run/hidden: \"true\"")
+            .contains("rbac.authorization.halo.run/ui-permissions: |")
+            .contains("[\"plugin:links:manage\"]")
+            .doesNotContain("halo.run/hidden")
+            .doesNotContain("不在用户中心显示")
             .contains("name: linkTitle")
             .contains("name: linkUrl")
             .contains("name: commentUrl")
@@ -34,7 +37,6 @@ class LinkCommentNotificationResourceTest {
             .contains("th:href=\"${commentUrl}\"")
             .contains("th:utext=\"${content}\"")
             .contains("[(${rawContent})]")
-            .doesNotContain("ui-permissions")
             .doesNotContain("${email}");
     }
 
@@ -53,12 +55,13 @@ class LinkCommentNotificationResourceTest {
             .contains("name: enabled")
             .contains("id: comment_notification_enabled")
             .contains("name: recipients")
-            .contains("label: 通知对象")
+            .contains("label: 接收通知的管理员")
             .contains("multiple: true")
             .contains("validation: required")
-            .contains("仅所选用户会收到通知")
-            .contains("Halo 邮件通知器")
-            .doesNotContain("个人通知偏好");
+            .contains("拥有链接管理权限的管理员")
+            .contains("插件不会自动校验权限")
+            .contains("Halo 中配置并启用邮件通知器")
+            .contains("用户在个人通知偏好中关闭此类型");
     }
 
     private String resource(String path) throws IOException {

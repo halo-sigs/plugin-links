@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
@@ -80,8 +81,9 @@ public class LinkCommentNotificationPublisher {
         String linkUrl = externalLinkProcessor.processLink(LINKS_ROUTE_PATH);
         String commentUrl = commentPermalink(linkUrl, commentName);
         String commenter = commenter(owner);
-        String content = StringUtils.defaultString(spec.getContent());
-        String rawContent = StringUtils.defaultIfBlank(spec.getRaw(), content);
+        String originalContent = StringUtils.defaultString(spec.getContent());
+        String content = convertRelativeImageLinks(originalContent);
+        String rawContent = StringUtils.defaultIfBlank(spec.getRaw(), originalContent);
 
         var subject = Reason.Subject.builder()
             .apiVersion(PLUGIN_GVK.groupVersion().toString())
@@ -106,6 +108,15 @@ public class LinkCommentNotificationPublisher {
                 .subject(subject)
                 .attributes(attributes)
         );
+    }
+
+    private String convertRelativeImageLinks(String content) {
+        var document = Jsoup.parse(content);
+        document.select("img").forEach(image -> {
+            var source = image.attr("src");
+            image.attr("src", externalLinkProcessor.processLink(source));
+        });
+        return document.body().html();
     }
 
     static String commenter(Comment.CommentOwner owner) {

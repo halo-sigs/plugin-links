@@ -2,11 +2,12 @@ apiVersion: notification.halo.run/v1alpha1
 kind: ReasonType
 metadata:
   name: plugin-links-new-comment-on-link
-  labels:
-    halo.run/hidden: "true"
+  annotations:
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:links:manage"]
 spec:
   displayName: "链接页面收到新评论"
-  description: "仅由插件设置的评论通知控制通知对象，不在用户中心显示。"
+  description: "所选管理员会在链接页面收到新评论时收到通知。"
   properties:
     - name: linkTitle
       type: string
