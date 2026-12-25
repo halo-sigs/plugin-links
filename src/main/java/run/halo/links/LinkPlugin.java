@@ -15,7 +15,7 @@ import run.halo.app.plugin.PluginContext;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkApplication;
 import run.halo.links.extension.LinkGroup;
-import run.halo.links.notification.LinkApplicationNotificationSubscriptionManager;
+import run.halo.links.notification.LinkNotificationSubscriptionService;
 
 /**
  * @author guqing
@@ -30,23 +30,23 @@ public class LinkPlugin extends BasePlugin {
 
     private final SchemeManager schemeManager;
 
-    private final LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager;
+    private final LinkNotificationSubscriptionService notificationSubscriptionService;
 
     private final Duration notificationLifecycleTimeout;
 
     @Autowired
     public LinkPlugin(PluginContext pluginContext, SchemeManager schemeManager,
-        LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager) {
-        this(pluginContext, schemeManager, notificationSubscriptionManager,
+        LinkNotificationSubscriptionService notificationSubscriptionService) {
+        this(pluginContext, schemeManager, notificationSubscriptionService,
             NOTIFICATION_LIFECYCLE_TIMEOUT);
     }
 
     LinkPlugin(PluginContext pluginContext, SchemeManager schemeManager,
-        LinkApplicationNotificationSubscriptionManager notificationSubscriptionManager,
+        LinkNotificationSubscriptionService notificationSubscriptionService,
         Duration notificationLifecycleTimeout) {
         super(pluginContext);
         this.schemeManager = schemeManager;
-        this.notificationSubscriptionManager = notificationSubscriptionManager;
+        this.notificationSubscriptionService = notificationSubscriptionService;
         this.notificationLifecycleTimeout = notificationLifecycleTimeout;
     }
 
@@ -118,7 +118,7 @@ public class LinkPlugin extends BasePlugin {
             );
         });
         runNotificationLifecycle(
-            notificationSubscriptionManager.reconcile().then(),
+            notificationSubscriptionService.reconcileAll(),
             "restore notification subscriptions"
         );
     }
@@ -126,7 +126,7 @@ public class LinkPlugin extends BasePlugin {
     @Override
     public void stop() {
         runNotificationLifecycle(
-            notificationSubscriptionManager.cleanup(),
+            notificationSubscriptionService.cleanupAll(),
             "clean up notification subscriptions"
         );
         schemeManager.unregister(Scheme.buildFromType(Link.class));
