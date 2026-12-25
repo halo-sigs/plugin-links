@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,21 +40,31 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.HandlerStrategies;
 import org.springframework.web.reactive.function.server.RenderingResponse;
 import org.springframework.web.reactive.function.server.ServerRequest;
+import org.thymeleaf.context.ILazyContextVariable;
 import org.thymeleaf.context.LazyContextVariable;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+import run.halo.app.extension.ListOptions;
+import run.halo.app.extension.Metadata;
+import run.halo.app.localization.LocalizationContext;
+import run.halo.app.localization.LocalizationScope;
 import run.halo.app.plugin.PluginContext;
 import run.halo.app.plugin.ReactiveSettingFetcher;
 import run.halo.app.theme.TemplateNameResolver;
+import run.halo.app.theme.router.ModelConst;
 import run.halo.links.dto.LinkApplicationSettings;
 import run.halo.links.endpoint.LinkApplicationSettingsFetcher;
+import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkApplication;
+import run.halo.links.extension.LinkGroup;
 import run.halo.links.finders.LinkFinder;
 import run.halo.links.security.LinkApplicationRateLimiter;
 import run.halo.links.security.captcha.LinkApplicationCaptchaCookie;
 import run.halo.links.security.captcha.LinkApplicationCaptchaService;
 import run.halo.links.service.LinkApplicationService;
 import run.halo.links.service.LinkPublicQueryService;
+import run.halo.links.vo.LinkGroupVo;
 import run.halo.links.vo.LinkVo;
 
 @ExtendWith(MockitoExtension.class)
@@ -202,6 +214,109 @@ class LinkRouterTest {
         verify(linkFinder, never()).groupBy();
         verify(settingFetcher, never())
             .fetch(LinkRouter.BASE_SETTING_GROUP, LinkBaseSettings.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldPropagateLocalizationContextToLazyModelVariables() {
+        var localization = new LocalizationContext(
+            Locale.forLanguageTag("zh-CN"),
+            Locale.forLanguageTag("en"),
+            List.of(),
+            LocalizationScope.PUBLIC_PAGE);
+
+        var linksContext = new AtomicReference<LocalizationContext>();
+        var simpleGroupsContext = new AtomicReference<LocalizationContext>();
+        var groupsContext = new AtomicReference<LocalizationContext>();
+        var titleContext = new AtomicReference<LocalizationContext>();
+
+        var link = new Link();
+        var linkMetadata = new Metadata();
+        linkMetadata.setName("link-halo");
+        link.setMetadata(linkMetadata);
+        var linkSpec = new Link.LinkSpec();
+        linkSpec.setDisplayName("Halo Site");
+        linkSpec.setUrl("https://halo.run/en");
+        linkSpec.setGroupName("friends");
+        link.setSpec(linkSpec);
+        var localizedLinkVo = LinkVo.from(link);
+
+        var group = new LinkGroup();
+        var groupMetadata = new Metadata();
+        groupMetadata.setName("friends");
+        group.setMetadata(groupMetadata);
+        var groupSpec = new LinkGroup.LinkGroupSpec();
+        groupSpec.setDisplayName("Friends");
+        group.setSpec(groupSpec);
+        var localizedGroupVo = LinkGroupVo.from(group);
+
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/links").build());
+        var request = ServerRequest.create(exchange,
+            HandlerStrategies.withDefaults().messageReaders());
+
+        when(pluginContext.getName()).thenReturn("PluginLinks");
+        when(applicationSettingsFetcher.fetch())
+            .thenReturn(Mono.just(LinkApplicationSettings.defaults()));
+        when(templateNameResolver.resolveTemplateNameOrDefault(exchange, "links"))
+            .thenReturn(Mono.just("plugin:PluginLinks:links"));
+        when(linkPublicQueryService.listAll(any(ListOptions.class), any(Sort.class)))
+            .thenReturn(Mono.deferContextual(ctx -> {
+                linksContext.set(ctx.getOrDefault(LocalizationContext.class, null));
+                return Mono.just(List.of(localizedLinkVo));
+            }));
+        when(linkPublicQueryService.listAllGroups(any(ListOptions.class)))
+            .thenReturn(Mono.deferContextual(ctx -> {
+                simpleGroupsContext.set(ctx.getOrDefault(LocalizationContext.class, null));
+                return Mono.just(List.of(localizedGroupVo));
+            }));
+        when(linkFinder.groupBy())
+            .thenReturn(Flux.deferContextual(ctx -> {
+                groupsContext.set(ctx.getOrDefault(LocalizationContext.class, null));
+                return Flux.just(localizedGroupVo.withLinks(List.of(localizedLinkVo)));
+            }));
+        when(settingFetcher.fetch(LinkRouter.BASE_SETTING_GROUP, LinkBaseSettings.class))
+            .thenReturn(Mono.deferContextual(ctx -> {
+                titleContext.set(ctx.getOrDefault(LocalizationContext.class, null));
+                var settings = new LinkBaseSettings();
+                settings.setTitle("Links");
+                return Mono.just(settings);
+            }));
+
+        var response = (RenderingResponse) router().linkTemplateRoute()
+            .route(request)
+            .flatMap(handler -> handler.handle(request))
+            .contextWrite(ctx -> ctx.put(LocalizationContext.class, localization))
+            .block();
+
+        assertThat(response).isNotNull();
+        assertThat(response.model())
+            .containsEntry(ModelConst.TEMPLATE_ID, "links")
+            .doesNotContainKey(ModelConst.RESOURCE_REFERENCE);
+
+        var links = ((ILazyContextVariable<List<LinkVo>>) response.model().get("links")).getValue();
+        var simpleGroups =
+            ((ILazyContextVariable<List<LinkGroupVo>>) response.model().get("simpleGroups"))
+                .getValue();
+        var groups =
+            ((ILazyContextVariable<List<LinkGroupVo>>) response.model().get("groups")).getValue();
+        var title =
+            ((ILazyContextVariable<String>) response.model().get("linksTitle")).getValue();
+
+        assertThat(links).singleElement()
+            .extracting(vo -> vo.getSpec().getDisplayName())
+            .isEqualTo("Halo Site");
+        assertThat(simpleGroups).singleElement()
+            .extracting(vo -> vo.getSpec().getDisplayName())
+            .isEqualTo("Friends");
+        assertThat(groups).singleElement()
+            .extracting(vo -> vo.getSpec().getDisplayName())
+            .isEqualTo("Friends");
+        assertThat(title).isEqualTo("Links");
+
+        assertThat(linksContext.get()).isEqualTo(localization);
+        assertThat(simpleGroupsContext.get()).isEqualTo(localization);
+        assertThat(groupsContext.get()).isEqualTo(localization);
+        assertThat(titleContext.get()).isEqualTo(localization);
     }
 
     @Test
