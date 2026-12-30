@@ -513,23 +513,33 @@ RSS/Atom feed items.
 - **THEN** the system returns a not-found response without creating a new item
 
 ### Requirement: Feed item retention
-The system SHALL enforce retention limits for cached RSS/Atom feed items using local cache lifecycle age for age-based cleanup.
+The system SHALL enforce retention limits for cached RSS/Atom feed items using the last time an
+item was returned by its feed for age-based cleanup, and SHALL NOT delete items that are part of
+their feed's most recently returned batch during count-based cleanup.
 
 #### Scenario: Per-link item limit is exceeded
 - **WHEN** a link has more cached feed items than the configured per-link limit
-- **THEN** the system deletes the oldest cached items for that link until the limit is satisfied
+- **THEN** the system deletes the oldest unsaved cached items for that link that are not part of
+  their feed's most recently returned batch until the limit is satisfied or only protected items
+  remain
 
 #### Scenario: Global item limit is exceeded
 - **WHEN** the embedded feed item store contains more records than the configured global limit
-- **THEN** the system deletes the oldest cached feed items until the limit is satisfied
+- **THEN** the system deletes the oldest unsaved cached feed items that are not part of their
+  feed's most recently returned batch until the limit is satisfied or only protected items remain
+
+#### Scenario: Item is part of the feed's most recently returned batch
+- **WHEN** a cached feed item is returned by its feed in the most recent feed batch
+- **THEN** count-based retention does not delete that item
 
 #### Scenario: Age limit is exceeded
-- **WHEN** an unsaved cached feed item's first-seen time is older than the configured retention age
+- **WHEN** an unsaved cached feed item has not been returned by its feed for longer than the
+  configured retention age
 - **THEN** the system deletes that cached feed item during retention cleanup
 
 #### Scenario: Remote publication time is older than the age limit
 - **WHEN** an unsaved cached feed item's remote published time is older than the configured retention age
-- **AND** the item's first-seen time is within the configured retention age
+- **AND** the item was returned by its feed within the configured retention age
 - **THEN** age-based retention does not delete that cached feed item
 
 ### Requirement: Saved feed item retention protection
