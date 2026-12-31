@@ -1,0 +1,78 @@
+apiVersion: notification.halo.run/v1alpha1
+kind: ReasonType
+metadata:
+  name: plugin-links-new-comment-on-link
+  annotations:
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:links:manage"]
+spec:
+  displayName: "链接页面收到新评论"
+  description: "所选管理员会在链接页面收到新评论时收到通知。"
+  properties:
+    - name: linkTitle
+      type: string
+      description: "The configured title of the links page."
+    - name: linkUrl
+      type: string
+      description: "The absolute URL of the links page."
+    - name: commentUrl
+      type: string
+      description: "The absolute URL of the links page with the comment anchor."
+    - name: commenter
+      type: string
+      description: "The display name of the commenter."
+    - name: content
+      type: string
+      description: "The Halo-sanitized HTML content of the comment."
+    - name: rawContent
+      type: string
+      description: "The original plain-text content of the comment."
+    - name: commentName
+      type: string
+      description: "The name of the comment."
+---
+apiVersion: notification.halo.run/v1alpha1
+kind: NotificationTemplate
+metadata:
+  name: plugin-links-new-comment-on-link
+spec:
+  reasonSelector:
+    reasonType: plugin-links-new-comment-on-link
+    language: default
+  template:
+    title: "[(${commenter})] 在「[(${linkTitle})]」页面留下了新评论"
+    rawBody: |
+      [(${subscriber.displayName})] 你好：
+
+      [(${commenter})] 在「[(${linkTitle})]」页面留下了新评论：
+
+      [(${rawContent})]
+
+      查看评论：[(${commentUrl})]
+    htmlBody: |
+      <div class="notification-content">
+        <div class="head">
+          <p class="honorific" th:text="|${subscriber.displayName} 你好：|"></p>
+        </div>
+        <div class="body">
+          <p>
+            <strong th:text="${commenter}"></strong>
+            在
+            <a
+              th:href="${linkUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              th:text="|「${linkTitle}」|"
+            ></a>
+            页面留下了新评论：
+          </p>
+          <div class="content" th:utext="${content}"></div>
+          <p>
+            <a
+              th:href="${commentUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >查看评论</a>
+          </p>
+        </div>
+      </div>

@@ -12,29 +12,29 @@ import reactor.core.publisher.Mono;
 import run.halo.app.plugin.PluginConfigUpdatedEvent;
 
 @ExtendWith(MockitoExtension.class)
-class LinkApplicationNotificationConfigListenerTest {
+class LinkNotificationConfigListenerTest {
 
     @Mock
-    LinkApplicationNotificationSubscriptionManager subscriptionManager;
+    LinkNotificationSubscriptionService subscriptionService;
 
     @Mock
     PluginConfigUpdatedEvent event;
 
     @Test
     void shouldReconcileWhenPluginSettingsChange() {
-        when(subscriptionManager.reconcile()).thenReturn(Mono.just(true));
-        var listener = new LinkApplicationNotificationConfigListener(subscriptionManager);
+        when(subscriptionService.reconcileAll()).thenReturn(Mono.empty());
+        var listener = new LinkNotificationConfigListener(subscriptionService);
 
         listener.onConfigUpdated(event);
 
-        verify(subscriptionManager).reconcile();
+        verify(subscriptionService).reconcileAll();
     }
 
     @Test
     void shouldIsolateReconciliationFailureFromSettingsUpdate() {
-        when(subscriptionManager.reconcile())
+        when(subscriptionService.reconcileAll())
             .thenReturn(Mono.error(new IllegalStateException("failed")));
-        var listener = new LinkApplicationNotificationConfigListener(subscriptionManager);
+        var listener = new LinkNotificationConfigListener(subscriptionService);
 
         assertThatCode(() -> listener.onConfigUpdated(event)).doesNotThrowAnyException();
     }

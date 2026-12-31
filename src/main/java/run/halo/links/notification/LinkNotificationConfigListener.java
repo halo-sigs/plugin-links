@@ -11,20 +11,20 @@ import run.halo.app.plugin.PluginConfigUpdatedEvent;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class LinkApplicationNotificationConfigListener {
+public class LinkNotificationConfigListener {
 
     private static final Duration RECONCILIATION_TIMEOUT = Duration.ofSeconds(10);
 
-    private final LinkApplicationNotificationSubscriptionManager subscriptionManager;
+    private final LinkNotificationSubscriptionService subscriptionService;
 
     @Async
     @EventListener(PluginConfigUpdatedEvent.class)
     public void onConfigUpdated(PluginConfigUpdatedEvent event) {
         try {
-            subscriptionManager.reconcile().block(RECONCILIATION_TIMEOUT);
+            subscriptionService.reconcileAll().block(RECONCILIATION_TIMEOUT);
         } catch (RuntimeException error) {
-            log.warn("[plugin-links] Failed to reconcile notification subscriptions after "
-                + "settings update", error);
+            log.warn("[plugin-links] Failed to reconcile notification subscriptions "
+                + "after settings update", error);
         }
     }
 }

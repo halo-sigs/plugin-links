@@ -47,8 +47,10 @@ class LinkApplicationNotificationSubscriptionManagerTest {
 
     @BeforeEach
     void setUp() {
-        manager = new LinkApplicationNotificationSubscriptionManager(client, notificationCenter,
-            settingsFetcher, new LinkApplicationCreationCoordinator());
+        var synchronizer = new ManagedNotificationSubscriptionSynchronizer(client,
+            notificationCenter, new LinkApplicationCreationCoordinator());
+        manager = new LinkApplicationNotificationSubscriptionManager(settingsFetcher,
+            synchronizer);
     }
 
     @Test

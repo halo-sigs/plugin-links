@@ -12,6 +12,25 @@ spec:
           name: title
           validation: required
           value: "链接"
+    - group: comment
+      label: 评论通知
+      formSchema:
+        - $formkit: checkbox
+          label: 启用新评论通知
+          name: enabled
+          id: comment_notification_enabled
+          value: false
+          help: 链接页面收到新评论后，通过 Halo 通知系统提醒所选管理员；如需邮件提醒，请先在 Halo 中配置并启用邮件通知器
+        - $formkit: userSelect
+          if: "$get(comment_notification_enabled).value === true"
+          name: recipients
+          label: 接收通知的管理员
+          value: []
+          multiple: true
+          validation: required
+          help: >-
+            请选择拥有链接管理权限的管理员，插件不会自动校验权限。插件会按此列表维护通知订阅；
+            邮件中的取消订阅不会修改此列表，如需停止接收，请移除用户或由用户在个人通知偏好中关闭此类型
     - group: verification
       label: 链接检测
       formSchema:
