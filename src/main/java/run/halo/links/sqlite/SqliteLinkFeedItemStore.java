@@ -258,7 +258,8 @@ public class SqliteLinkFeedItemStore implements LinkFeedItemStore {
         database.inTransaction(connection -> {
             try (PreparedStatement statement = connection.prepareStatement("""
                 DELETE FROM link_feed_items
-                WHERE first_seen_at < ? AND favorite = 0 AND read_later = 0 AND hidden = 0
+                WHERE COALESCE(fetched_at, first_seen_at) < ?
+                  AND favorite = 0 AND read_later = 0 AND hidden = 0
                 """)) {
                 statement.setString(1, toString(cutoff));
                 statement.executeUpdate();
@@ -358,9 +359,16 @@ public class SqliteLinkFeedItemStore implements LinkFeedItemStore {
         String sql = """
             DELETE FROM link_feed_items
             WHERE id IN (
-              SELECT id FROM link_feed_items
-              WHERE favorite = 0 AND read_later = 0 AND hidden = 0
-            """ + (StringUtils.hasText(linkName) ? " AND link_name = ?" : "") + """
+              SELECT id FROM (
+                SELECT id, published_at, favorite, read_later, hidden,
+                  RANK() OVER (
+                    PARTITION BY link_name, feed_url
+                    ORDER BY COALESCE(fetched_at, first_seen_at) DESC
+                  ) AS feed_rank
+                FROM link_feed_items
+            """ + (StringUtils.hasText(linkName) ? " WHERE link_name = ?" : "") + """
+              ) AS ranked
+              WHERE favorite = 0 AND read_later = 0 AND hidden = 0 AND feed_rank > 1
               ORDER BY published_at ASC, id ASC
               LIMIT ?
             )

@@ -145,8 +145,10 @@ class SqliteLinkFeedItemStoreTest {
         LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
-            store.upsert(item("old", "link-a", "Old", "2026-05-20T10:00:00Z"));
-            store.upsert(item("middle", "link-a", "Middle", "2026-05-21T10:00:00Z"));
+            store.upsert(item("old", "link-a", "Old", "2026-05-20T10:00:00Z",
+                "2026-05-20T12:00:00Z", "2026-05-20T12:00:00Z"));
+            store.upsert(item("middle", "link-a", "Middle", "2026-05-21T10:00:00Z",
+                "2026-05-21T12:00:00Z", "2026-05-21T12:00:00Z"));
             store.upsert(item("new", "link-a", "New", "2026-05-22T10:00:00Z"));
 
             store.deleteExcessByLinkName("link-a", 2);
@@ -195,8 +197,10 @@ class SqliteLinkFeedItemStoreTest {
         LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
-            store.upsert(item("precision-0", "link-a", "0", "2026-05-20T10:00:00Z"));
-            store.upsert(item("precision-3", "link-a", "3", "2026-05-20T10:00:00.123Z"));
+            store.upsert(item("precision-0", "link-a", "0", "2026-05-20T10:00:00Z",
+                "2026-05-20T10:00:00Z", "2026-05-20T10:00:00Z"));
+            store.upsert(item("precision-3", "link-a", "3", "2026-05-20T10:00:00.123Z",
+                "2026-05-20T10:00:00.123Z", "2026-05-20T10:00:00.123Z"));
             store.upsert(item("precision-6", "link-a", "6", "2026-05-20T10:00:00.123456Z"));
             store.upsert(item("precision-9", "link-a", "9",
                 "2026-05-20T10:00:00.123456789Z"));
@@ -645,12 +649,17 @@ class SqliteLinkFeedItemStoreTest {
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
             store.upsert(item("old-unsaved", "link-a", "Old", "2026-05-20T10:00:00Z",
-                "2026-05-20T12:00:00Z", "2026-05-22T12:00:00Z"));
+                "2026-05-22T12:00:00Z", "2026-05-20T12:00:00Z"));
             store.upsert(item("old-favorite", "link-a", "Favorite", "2026-05-20T11:00:00Z",
-                "2026-05-20T13:00:00Z", "2026-05-22T12:00:00Z", true, false));
+                "2026-05-20T13:00:00Z", "2026-05-20T13:00:00Z", true, false));
             store.upsert(item("old-later", "link-a", "Later", "2026-05-20T12:00:00Z",
-                "2026-05-20T14:00:00Z", "2026-05-22T12:00:00Z", false, true));
-            store.upsert(item("new-unsaved", "link-a", "New", "2026-05-22T10:00:00Z"));
+                "2026-05-20T14:00:00Z", "2026-05-20T14:00:00Z", false, true));
+            store.upsert(item("new-unsaved", "link-a", "New", "2026-05-22T10:00:00Z",
+                "2026-05-20T15:00:00Z", "2026-05-22T12:00:00Z"));
+            LinkFeedItem legacy = item("legacy-unsaved", "link-a", "Legacy",
+                "2026-05-20T09:00:00Z", "2026-05-20T15:00:00Z", "2026-05-20T15:00:00Z");
+            legacy.setFetchedAt(null);
+            store.upsert(legacy);
 
             store.deleteOlderThan(Instant.parse("2026-05-21T00:00:00Z"));
 
@@ -668,22 +677,23 @@ class SqliteLinkFeedItemStoreTest {
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
             store.upsert(item("hidden-old", "link-a", "Hidden", "2026-05-18T10:00:00Z",
-                "2026-05-18T12:00:00Z", "2026-05-22T12:00:00Z"));
-            store.upsert(item("visible-new", "link-a", "Visible", "2026-05-22T10:00:00Z"));
+                "2026-05-18T12:00:00Z", "2026-05-20T12:00:00Z"));
+            store.upsert(item("visible-old", "link-a", "Visible old", "2026-05-19T10:00:00Z",
+                "2026-05-19T12:00:00Z", "2026-05-19T12:00:00Z"));
+            store.upsert(item("visible-inactive", "link-a", "Visible inactive",
+                "2026-05-21T10:00:00Z", "2026-05-21T12:00:00Z", "2026-05-21T12:00:00Z"));
+            store.upsert(item("visible-active", "link-a", "Visible active", "2026-05-22T10:00:00Z",
+                "2026-05-22T12:00:00Z", "2026-05-22T12:00:00Z"));
             store.updateHidden(List.of("hidden-old"), true);
 
             store.deleteOlderThan(Instant.parse("2026-05-21T00:00:00Z"));
-            store.deleteExcessByLinkName("link-a", 0);
+            store.deleteExcessByLinkName("link-a", 2);
+            store.deleteExcess(1);
 
-            assertThat(store.count()).isOne();
-            store.upsert(item("visible-again", "link-a", "Visible again",
-                "2026-05-23T10:00:00Z"));
-            store.deleteExcess(0);
-
-            assertThat(store.count()).isOne();
-            assertThat(store.countByLinkName("link-a")).isOne();
+            assertThat(store.count()).isEqualTo(2);
+            assertThat(store.countByLinkName("link-a")).isEqualTo(2);
             assertThat(store.countByLinkNameAndFeedUrl("link-a",
-                "https://example.com/feed.xml")).isOne();
+                "https://example.com/feed.xml")).isEqualTo(2);
             assertThat(store.countSummary().getHiddenCount()).isOne();
 
             store.deleteByLinkName("link-a");
@@ -713,15 +723,46 @@ class SqliteLinkFeedItemStoreTest {
     }
 
     @Test
+    void shouldKeepReadItemStillReturnedByFeedPastAgeLimit() {
+        LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
+        try {
+            SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
+            store.upsert(item("seen-long-ago", "link-a", "Old post", "2026-06-29T15:17:57Z",
+                "2026-06-29T16:36:30Z", "2026-06-29T16:36:30Z"));
+            store.updateRead("seen-long-ago", true);
+
+            store.upsert(item("seen-long-ago", "link-a", "Old post", "2026-06-29T15:17:57Z",
+                "2026-12-26T16:36:30Z", "2026-12-26T16:36:30Z"));
+            store.deleteOlderThan(
+                Instant.parse("2026-12-29T08:26:00Z").minusSeconds(180L * 24 * 3600));
+
+            assertThat(store.listRecent(new LinkFeedItemQuery()))
+                .singleElement()
+                .satisfies(item -> {
+                    assertThat(item.getId()).isEqualTo("seen-long-ago");
+                    assertThat(item.getFirstSeenAt())
+                        .isEqualTo(Instant.parse("2026-06-29T16:36:30Z"));
+                    assertThat(item.getFetchedAt())
+                        .isEqualTo(Instant.parse("2026-12-26T16:36:30Z"));
+                    assertThat(item.getRead()).isTrue();
+                });
+        } finally {
+            database.destroy();
+        }
+    }
+
+    @Test
     void shouldKeepSavedItemsWhenDeletingExcessItems() {
         LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
-            store.upsert(item("old-unsaved", "link-a", "Old", "2026-05-20T10:00:00Z"));
-            store.upsert(item("middle-unsaved", "link-a", "Middle", "2026-05-21T10:00:00Z"));
+            store.upsert(item("old-unsaved", "link-a", "Old", "2026-05-20T10:00:00Z",
+                "2026-05-20T12:00:00Z", "2026-05-20T12:00:00Z"));
+            store.upsert(item("middle-unsaved", "link-a", "Middle", "2026-05-21T10:00:00Z",
+                "2026-05-21T12:00:00Z", "2026-05-21T12:00:00Z"));
             store.upsert(item("new-unsaved", "link-a", "New", "2026-05-22T10:00:00Z"));
             store.upsert(item("old-favorite", "link-a", "Favorite", "2026-05-19T10:00:00Z",
-                true, false));
+                "2026-05-19T12:00:00Z", "2026-05-19T12:00:00Z", true, false));
 
             store.deleteExcess(2);
 
@@ -738,17 +779,60 @@ class SqliteLinkFeedItemStoreTest {
         LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
         try {
             SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
-            store.upsert(item("a-old-unsaved", "link-a", "Old", "2026-05-20T10:00:00Z"));
+            store.upsert(item("a-old-unsaved", "link-a", "Old", "2026-05-20T10:00:00Z",
+                "2026-05-20T12:00:00Z", "2026-05-20T12:00:00Z"));
             store.upsert(item("a-new-unsaved", "link-a", "New", "2026-05-22T10:00:00Z"));
             store.upsert(item("a-old-later", "link-a", "Later", "2026-05-19T10:00:00Z",
-                false, true));
-            store.upsert(item("b-old-unsaved", "link-b", "Other", "2026-05-18T10:00:00Z"));
+                "2026-05-19T12:00:00Z", "2026-05-19T12:00:00Z", false, true));
+            store.upsert(item("b-old-unsaved", "link-b", "Other", "2026-05-18T10:00:00Z",
+                "2026-05-18T12:00:00Z", "2026-05-18T12:00:00Z"));
 
             store.deleteExcessByLinkName("link-a", 2);
 
             assertThat(store.listRecent(new LinkFeedItemQuery()))
                 .extracting(LinkFeedItem::getId)
                 .containsExactly("a-new-unsaved", "a-old-later", "b-old-unsaved");
+        } finally {
+            database.destroy();
+        }
+    }
+
+    @Test
+    void shouldProtectItemsFromLatestFeedRefreshDuringExcessCleanup() {
+        LinksSqliteDatabase database = new LinksSqliteDatabase(tempDir.resolve("links.sqlite"));
+        try {
+            SqliteLinkFeedItemStore store = new SqliteLinkFeedItemStore(database);
+            store.upsert(item("a-active-old", "link-a", "A active old", "2026-05-10T10:00:00Z",
+                "https://example.com/feed-a.xml", "2026-05-22T12:00:00Z",
+                "2026-05-22T12:00:00Z"));
+            store.upsert(item("a-active-new", "link-a", "A active new", "2026-05-22T10:00:00Z",
+                "https://example.com/feed-a.xml", "2026-05-22T12:00:00Z",
+                "2026-05-22T12:00:00Z"));
+            store.upsert(item("a-inactive-old", "link-a", "A inactive old",
+                "2026-05-15T10:00:00Z", "https://example.com/feed-a.xml",
+                "2026-05-20T12:00:00Z", "2026-05-20T12:00:00Z"));
+            store.upsert(item("a-inactive-new", "link-a", "A inactive new",
+                "2026-05-20T10:00:00Z", "https://example.com/feed-a.xml",
+                "2026-05-21T12:00:00Z", "2026-05-21T12:00:00Z"));
+            store.upsert(item("b-active-old", "link-a", "B active old", "2026-05-01T10:00:00Z",
+                "https://example.com/feed-b.xml", "2026-05-21T12:00:00Z",
+                "2026-05-21T12:00:00Z"));
+            store.upsert(item("b-inactive", "link-a", "B inactive", "2026-05-02T10:00:00Z",
+                "https://example.com/feed-b.xml", "2026-05-20T12:00:00Z",
+                "2026-05-20T12:00:00Z"));
+
+            store.deleteExcess(4);
+
+            assertThat(store.listRecent(new LinkFeedItemQuery()))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("a-active-new", "a-inactive-new", "a-active-old",
+                    "b-active-old");
+
+            store.deleteExcessByLinkName("link-a", 3);
+
+            assertThat(store.listRecent(new LinkFeedItemQuery()))
+                .extracting(LinkFeedItem::getId)
+                .containsExactly("a-active-new", "a-active-old", "b-active-old");
         } finally {
             database.destroy();
         }
@@ -786,6 +870,13 @@ class SqliteLinkFeedItemStoreTest {
     private static LinkFeedItem item(String id, String linkName, String title, String publishedAt,
         String feedUrl) {
         LinkFeedItem item = item(id, linkName, title, publishedAt, false, false);
+        item.setFeedUrl(feedUrl);
+        return item;
+    }
+
+    private static LinkFeedItem item(String id, String linkName, String title, String publishedAt,
+        String feedUrl, String firstSeenAt, String fetchedAt) {
+        LinkFeedItem item = item(id, linkName, title, publishedAt, firstSeenAt, fetchedAt);
         item.setFeedUrl(feedUrl);
         return item;
     }
