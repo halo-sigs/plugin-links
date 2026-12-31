@@ -8,7 +8,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.net.URI;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.dialect.Dialects;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -17,11 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
-import org.openapi4j.core.model.v3.OAI3;
-import org.openapi4j.core.model.v3.OAI3Context;
-import org.openapi4j.schema.validator.ValidationContext;
-import org.openapi4j.schema.validator.ValidationData;
-import org.openapi4j.schema.validator.v3.SchemaValidator;
 import org.springframework.dao.OptimisticLockingFailureException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -457,12 +454,11 @@ class LinkToolProviderTest {
 
     private static Link validateLink(Link link) throws Exception {
         var scheme = Scheme.buildFromType(Link.class);
-        var context = new ValidationContext<OAI3>(
-            new OAI3Context(URI.create("file:/").toURL(), scheme.openApiSchema()));
-        var validator = new SchemaValidator(context, null, scheme.openApiSchema());
-        var validation = new ValidationData<Link>();
-        validator.validate(Unstructured.OBJECT_MAPPER.valueToTree(link), validation);
-        assertThat(validation.isValid()).as("Link schema: %s", validation.results()).isTrue();
+        var schema = SchemaRegistry.withDefaultDialect(Dialects.getOpenApi30())
+            .getSchema(scheme.openApiSchema().toString(), InputFormat.JSON);
+        var errors = schema.validate(
+            Unstructured.OBJECT_MAPPER.writeValueAsString(link), InputFormat.JSON);
+        assertThat(errors).as("Link schema: %s", errors).isEmpty();
         return link;
     }
 

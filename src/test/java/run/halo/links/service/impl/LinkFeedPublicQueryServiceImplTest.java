@@ -18,7 +18,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.links.extension.Link;
 import run.halo.links.rss.LinkFeedItem;
 import run.halo.links.rss.LinkFeedItemQuery;
@@ -94,7 +94,8 @@ class LinkFeedPublicQueryServiceImplTest {
         var second = feedItem("item-2", "link-a", "2026-05-23T11:00:00Z");
         var third = feedItem("item-1", "link-a", "2026-05-23T10:00:00Z");
         when(itemStore.listRecent(any())).thenReturn(List.of(first, second, third));
-        ReactiveExtensionClient client = mock(ReactiveExtensionClient.class);
+        ReactivePresentationExtensionClient client =
+            mock(ReactivePresentationExtensionClient.class);
         when(client.listAll(eq(Link.class), any(), any(Sort.class))).thenReturn(Flux.empty());
         LinkFeedPublicQueryServiceImpl service = serviceWith(itemStore,
             publicQueryService(false), client);
@@ -163,7 +164,8 @@ class LinkFeedPublicQueryServiceImplTest {
         when(publicQueryService.listAllGroups(any())).thenReturn(Mono.just(List.of(group)));
         var linkOptions = ListOptions.builder().build();
         when(publicQueryService.visibleLinkOptions(any())).thenReturn(Mono.just(linkOptions));
-        ReactiveExtensionClient client = mock(ReactiveExtensionClient.class);
+        ReactivePresentationExtensionClient client =
+            mock(ReactivePresentationExtensionClient.class);
         when(client.listAll(eq(Link.class), any(), any(Sort.class))).thenReturn(Flux.empty());
         LinkFeedPublicQueryServiceImpl service = serviceWith(itemStore, publicQueryService, client);
 
@@ -186,7 +188,8 @@ class LinkFeedPublicQueryServiceImplTest {
     }
 
     private static LinkFeedPublicQueryServiceImpl serviceWith(LinkFeedItemStore itemStore,
-        LinkPublicQueryService publicQueryService, ReactiveExtensionClient client) {
+        LinkPublicQueryService publicQueryService,
+        ReactivePresentationExtensionClient client) {
         return new LinkFeedPublicQueryServiceImpl(client, itemStore, null, publicQueryService);
     }
 

@@ -2,6 +2,8 @@ apiVersion: v1alpha1
 kind: Setting
 metadata:
   name: plugin-links-settings
+  annotations:
+    multilingual.halo.run/excluded-groups: "verification,rss,application,ai"
 spec:
   forms:
     - group: base

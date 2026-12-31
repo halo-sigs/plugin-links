@@ -34,6 +34,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.plugin.PluginContext;
 import run.halo.app.plugin.ReactiveSettingFetcher;
 import run.halo.app.theme.TemplateNameResolver;
+import run.halo.app.theme.router.ModelConst;
 import run.halo.links.extension.LinkApplication;
 import run.halo.links.endpoint.LinkApplicationSettingsFetcher;
 import run.halo.links.finders.LinkFinder;
@@ -53,7 +54,6 @@ public class LinkRouter {
     private static final Duration BLOCKING_TIMEOUT = Duration.ofSeconds(10);
 
     static final String BASE_SETTING_GROUP = "base";
-    private static final String TEMPLATE_ID = "_templateId";
 
     private final LinkFinder linkFinder;
     private final LinkPublicQueryService linkPublicQueryService;
@@ -253,7 +253,7 @@ public class LinkRouter {
                     model.put("linksTitle", linksTitle);
                     model.put("csrfToken", tuple.getT1());
                     model.put("linkApplicationEnabled", tuple.getT2());
-                    model.put(TEMPLATE_ID, "links");
+                    model.put(ModelConst.TEMPLATE_ID, "links");
                     return model;
                 })
                 .flatMap(model -> templateNameResolver

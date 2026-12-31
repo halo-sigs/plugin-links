@@ -17,7 +17,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkGroup;
 import run.halo.links.service.LinkPrivateAccessChecker;
@@ -112,8 +112,9 @@ class LinkPublicQueryServiceImplTest {
         );
     }
 
-    private static ReactiveExtensionClient client(List<LinkGroup> groups, List<Link> links) {
-        var client = mock(ReactiveExtensionClient.class);
+    private static ReactivePresentationExtensionClient client(List<LinkGroup> groups,
+        List<Link> links) {
+        var client = mock(ReactivePresentationExtensionClient.class);
         lenient().when(client.listAll(eq(LinkGroup.class), any(ListOptions.class),
                 any(Sort.class)))
             .thenAnswer(invocation -> {
@@ -227,7 +228,8 @@ class LinkPublicQueryServiceImplTest {
 
     @Test
     void shouldDelegatePrivateVisibilityDecision() {
-        var service = new LinkPublicQueryServiceImpl(mock(ReactiveExtensionClient.class),
+        var service = new LinkPublicQueryServiceImpl(
+            mock(ReactivePresentationExtensionClient.class),
             checker(true));
 
         StepVerifier.create(service.canViewPrivateLinks())

@@ -1,0 +1,48 @@
+apiVersion: v1alpha1
+kind: ConfigMap
+metadata:
+  name: plugin-links-localization-manifest
+  labels:
+    multilingual.halo.run/resource-manifest: "true"
+    plugin.halo.run/plugin-name: "PluginLinks"
+data:
+  link.yaml: |
+    apiVersion: core.halo.run/v1alpha1
+    kind: Link
+    displayName: 链接
+    category: PLUGIN
+    order: 100
+    titleField: displayName
+    summaryField: description
+    fields:
+      - key: displayName
+        pointer: /spec/displayName
+        type: TEXT
+        label: 网站名称
+        required: true
+      - key: description
+        pointer: /spec/description
+        type: TEXT
+        label: 描述
+        multiline: true
+      - key: logo
+        pointer: /spec/logo
+        type: IMAGE
+        label: Logo
+      - key: url
+        pointer: /spec/url
+        type: LINK
+        label: 网站地址
+  link-group.yaml: |
+    apiVersion: core.halo.run/v1alpha1
+    kind: LinkGroup
+    displayName: 链接分组
+    category: PLUGIN
+    order: 110
+    titleField: displayName
+    fields:
+      - key: displayName
+        pointer: /spec/displayName
+        type: TEXT
+        label: 分组名称
+        required: true

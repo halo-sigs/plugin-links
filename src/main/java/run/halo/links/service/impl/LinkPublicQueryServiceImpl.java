@@ -17,7 +17,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.PageRequestImpl;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.links.extension.Link;
 import run.halo.links.extension.LinkGroup;
 import run.halo.links.service.LinkPrivateAccessChecker;
@@ -36,11 +36,11 @@ import static run.halo.app.extension.index.query.Queries.or;
 @Component
 public class LinkPublicQueryServiceImpl implements LinkPublicQueryService {
 
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
 
     private final LinkPrivateAccessChecker accessChecker;
 
-    public LinkPublicQueryServiceImpl(ReactiveExtensionClient client,
+    public LinkPublicQueryServiceImpl(ReactivePresentationExtensionClient client,
         LinkPrivateAccessChecker accessChecker) {
         this.client = client;
         this.accessChecker = accessChecker;
